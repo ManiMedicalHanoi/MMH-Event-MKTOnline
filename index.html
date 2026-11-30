@@ -2680,13 +2680,13 @@ function pMkt(e){
       '<span class="sp"></span><a class="btn sm" href="' + esc(O.url) + '" target="_blank" rel="noopener">' + ic("out") + "Mở dòng trong file</a>" + (O.folderUrl ? '<a class="btn sm" href="' + esc(O.folderUrl) + '" target="_blank" rel="noopener">' + ic("folder") + "Thư mục sự kiện</a>" : "") + "</div>";
     var tP = +O.tPart || 0, aP = +O.aPart || 0;
     h += '<div class="mk-g">' + mkBox("Khách tham dự (tính KPI)", vs(aP, tP), tP ? Math.round(aP / tP * 100) + "% mục tiêu" : "", tP ? aP / tP * 100 : null, tP && aP < tP && past ? " warn" : "");
-    if (C) h += mkBox("Đã đăng ký · CUSTOMER LIST", C.reg, "Không tính trùng SĐT") + mkBox("Đã xác nhận tham dự", C.conf, (C.sign ? C.sign + " ký tay" : "") + (C.sign && C.zoom ? " · " : "") + (C.zoom ? C.zoom + " Zoom" : "") || "Ký tay / Zoom", C.reg ? C.conf / C.reg * 100 : null) +
+    if (C) h += mkBox("Đã đăng ký · CUSTOMER LIST", C.reg, "Không tính trùng SĐT") + mkBox("Đã xác nhận tham dự", C.conf, (C.sign ? C.sign + " ký tay" : "") + (C.sign && C.zoom ? " · " : "") + (C.zoom ? C.zoom + " online" : "") || "Ký tay / Online", C.reg ? C.conf / C.reg * 100 : null) +
       mkBox("Đủ điều kiện KPI", C.ok, "Họ tên · SĐT · Nơi công tác + xác nhận", C.conf ? C.ok / C.conf * 100 : null);
     if (+O.tJ || +O.aJ) h += mkBox("Bán JIZAI", vs(O.aJ, O.tJ), "thực tế / mục tiêu", +O.tJ ? O.aJ / O.tJ * 100 : null);
     if (+O.tC || +O.aC) h += mkBox("Bán Composite", vs(O.aC, O.tC), "thực tế / mục tiêu", +O.tC ? O.aC / O.tC * 100 : null);
     if (+O.amount) h += mkBox("Doanh số tại sự kiện", money(O.amount) || O.amount, "Actual sales amount");
     h += "</div>";
-    if (O.src === "R" && !O.proof && (past || aP)) h += '<p class="small" style="color:var(--warn);margin:10px 0 0">Chưa có bằng chứng tham dự (scan ký tên / báo cáo Zoom) ở REPORT_EVENT ⇒ số khách tham dự tính KPI = 0.</p>';
+    if (O.src === "R" && !O.proof && (past || aP)) h += '<p class="small" style="color:var(--warn);margin:10px 0 0">Chưa có bằng chứng tham dự (scan ký tên / báo cáo người tham dự online) ở REPORT_EVENT ⇒ số khách tham dự tính KPI = 0.</p>';
     if (C && C.url) h += '<p class="small muted" style="margin:8px 0 0">Số khách đếm từ tab <a href="' + esc(C.url) + '" target="_blank" rel="noopener">CUSTOMER LIST</a> — app chỉ hiện số đếm, không hiện tên / SĐT.</p>';
     h += '<div style="margin-top:14px">' + kv([["Loại sự kiện", O.type], ["Hình thức", O.form], ["Segment", O.segment], ["Sản phẩm", O.product], ["Chủ đề", O.topic], ["KOL / báo cáo viên", O.kol], ["Đối tác", O.partner], ["Địa điểm", O.place],
       ["Bằng chứng tham dự", /^https?:/.test(O.proof) ? O.proof : O.proof ? "Có" : ""]]) + "</div>";
