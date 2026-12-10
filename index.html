@@ -1527,6 +1527,76 @@ body{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-rendering:opt
 .e4-src a{color:#3F6A8C}
 .e4-srcw{display:block;color:#A65A47;font-size:13px;margin-top:2px}
 </style>
+<style id="v43-css">
+/* v4.3 (10/12/2026) — rà soát UI / UX theo skill idea-to-app: màn đầu gọn, ô số có biểu tượng, đầu trang sự kiện trên điện thoại gọn, ô trống nhẹ. */
+.v43-proc{border:1px solid var(--line,#BCD4E6);border-radius:12px;background:#fff;margin:0 0 14px}
+.v43-proc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:14px;color:#3B4652}
+.v43-proc>summary::-webkit-details-marker{display:none}
+.v43-proc>summary b{color:#2C4A5E;font-weight:600}
+.v43-proc>summary .v43-dots{display:inline-flex;gap:4px;margin-left:4px}
+.v43-proc>summary .v43-dots i{width:22px;height:22px;border-radius:50%;background:#E3EAF2;color:#2C4A5E;font:600 11px/22px inherit;font-style:normal;text-align:center}
+.v43-proc>summary .v43-more{margin-left:auto;color:#496B87;font-weight:600;font-size:13px}
+.v43-proc[open]>summary{border-bottom:1px solid var(--line,#BCD4E6)}
+.v43-proc>.glegend{padding:14px 16px}
+.v3title p.v43-sub{font-size:14px}
+.kpi.v3k{position:relative;padding-left:66px!important;min-height:78px}
+.kpi.v3k .v43-ki{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#E8EEF4;color:#2C4A5E}
+.kpi.v3k .v43-ki svg{width:20px;height:20px}
+.kpi.v3k.crit .v43-ki{background:#F6E3DE;color:#9A4532}.kpi.v3k.warn .v43-ki{background:#F5EBD3;color:#7A5A12}.kpi.v3k.prog .v43-ki{background:#E1ECF5;color:#35587A}
+.kpi.v3k:hover{border-color:#5A84A6}
+.e4att.v43-ok>summary{color:#2F6B4F}
+.e4att.v43-ok>summary>span:not(.sp):not(.e4more){color:#2F6B4F}
+td.v43-z{color:#C9D1DA!important}
+@media (max-width:860px){
+  .v43-proc>summary .v43-dots{display:none}
+  .kpi.v3k{padding-left:56px!important;min-height:64px}
+  .kpi.v3k .v43-ki{left:12px;top:16px;transform:none;width:32px;height:32px;border-radius:9px}
+  .e4-bar{flex-wrap:nowrap!important;gap:6px!important}
+  .e4-bar .btn:not([data-act="back"]){font-size:0!important;padding:0!important;width:40px;height:40px;justify-content:center}
+  .e4-bar .btn:not([data-act="back"]) svg{width:19px;height:19px;margin:0!important}
+  .e4-st{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .e4-st>div{padding:10px 8px!important;min-width:0}
+  .e4-st>div>span{font-size:12px!important;line-height:1.3;display:block}
+  .e4-st>div>b:not(.num){font-size:13.5px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere;display:block}
+  .e4-st>div>b.num{font-size:20px!important}
+  .e4-st>div>small{display:none!important}
+  .e4-h{font-size:24px!important}
+}
+/* đợt 2: menu máy tính 5 mục + "Báo cáo ▾" · thẻ sự kiện có dải 5 cổng + tuyển sinh · Việc của tôi bớt nút */
+.v43-rep{position:relative;display:inline-flex}
+.v43-rep>button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;font:inherit;font-size:15px;color:inherit}
+.v43-rep>button[aria-current="page"]{background:#99C1DE;font-weight:600}
+.v43-rep>button:hover{background:#EEF3F8}
+.v43-rep>button svg{width:16px;height:16px}
+.v43-rep .v43-pop{position:absolute;top:calc(100% + 6px);left:0;min-width:240px;background:#fff;border:1px solid #BCD4E6;border-radius:12px;padding:6px;z-index:60;box-shadow:0 12px 28px -12px rgba(44,74,94,.35)}
+.v43-rep .v43-pop[hidden]{display:none}
+.v43-rep .v43-pop a{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;text-decoration:none;color:#22303C}
+.v43-rep .v43-pop a:hover,.v43-rep .v43-pop a[aria-current]{background:#EEF3F8}
+.v43-rep .v43-pop a svg{width:18px;height:18px;margin-top:2px;color:#496B87;flex:none}
+.v43-rep .v43-pop a b{display:block;font-size:14px;font-weight:600}.v43-rep .v43-pop a small{display:block;font-size:12px;color:#606974}
+.nav a.v43-hid{display:none!important}
+.v43-gs{display:flex;align-items:center;gap:0;margin:10px 0 2px}
+.v43-gs i{flex:none;width:21px;height:21px;border-radius:50%;border:1.5px solid #BCD4E6;background:#fff;font-size:11px;line-height:18px;font-weight:600;font-style:normal;text-align:center;color:#7D8894}
+.v43-gs i.p{background:#2C4A5E;border-color:#2C4A5E;color:#fff}
+.v43-gs i.c{border-color:#C9A34A;background:#FBE9B7;color:#5E4710}
+.v43-gs i.l{border-color:#A8433F;background:#A8433F;color:#fff}
+.v43-gs em{flex:1;height:2px;background:#DCE5EE;min-width:6px}
+.v43-gs em.p{background:#2C4A5E}
+.v43-gl{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#4A5561;margin-top:4px}
+.v43-gl b{font-weight:600}.v43-gl .crit{color:#A8433F}
+.v43-rg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4A5561;margin-top:6px}
+.v43-rg span.bar{flex:1;height:5px;border-radius:3px;background:#E6ECF2;overflow:hidden}
+.v43-rg span.bar i{display:block;height:100%;background:#7A6A2E;border-radius:3px}
+.v43-rg span.bar i.low{background:#B4735F}
+.tcard .acts .v43-ic{width:34px;padding:0!important;justify-content:center}
+.tcard .acts .v43-ic svg{margin:0!important}
+.tcard .acts .v43-gh{background:transparent!important;border-color:transparent!important;color:#496B87!important}
+.tcard .acts .v43-gh:hover{background:#EEF3F8!important}
+@media (max-width:860px){ .v43-rep{display:none} .nav a.v43-hid{display:revert!important} .bcbar .btn{flex:0 0 auto!important} .tcard .acts .v43-gh{padding:0 6px!important}
+  main .v3title h1,main .sech h1,main .sech .h2{font-size:22px!important;line-height:1.2!important} main .sech small,main .v3title p{font-size:13.5px!important} .mgroup h3{font-size:15px!important;margin-top:14px!important}
+  .evc .cov.noimg{height:64px!important;min-height:0!important} .evc .cov.noimg .cico{width:36px!important;height:36px!important;left:12px!important;top:50%!important;translate:0 -50%!important} .evc .cov.noimg .cico svg{width:18px;height:18px}
+  .evc .cov.noimg .dd{left:58px!important;top:auto!important;bottom:10px!important;translate:none!important} .evc .cov.noimg .dd b{font-size:26px!important} .evc .cov.noimg .tag{top:8px!important} .evc .cov.noimg .dbadge{top:auto!important;bottom:8px!important} }
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1536,7 +1606,7 @@ var EH_CFG = {
   api: "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec",   /* backend marketing ▸ MKT_EventHub.gs + MKT_EventHubPlus.gs */
   hub: "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec",   /* Training Hub — đăng nhập email + mã */
   img: "https://manimedicalhanoi.github.io/Training-Hub/media/brand/",
-  ver: "4.2"
+  ver: "4.3"
 };
 </script>
 <script>if (/[?&]demo=1/.test(location.search) && !window.EH_DEMO) document.write('<script src="demo.js"><\/script>');</script>
@@ -4435,6 +4505,66 @@ vEvent = function(e){
   var x = evSrc(e);
   return _vEvent42(e).replace('<div class="e4-st">', '<p class="e4-src">Nguồn: ' + x.t + (x.s ? ' <span class="e4-srcw">' + esc(x.s) + "</span>" : "") + '</p><div class="e4-st">');
 };
+/* ═════════ v4.3 (10/12/2026) — rà soát UI / UX (skill idea-to-app, nhánh cải tiến): ① Tổng quan: sơ đồ 5 giai đoạn thu thành 1 dòng mở được (nhớ eh_proc43),
+   ô số lên đầu, có biểu tượng · ② trang sự kiện trên điện thoại: nút đầu trang chỉ biểu tượng, 6 con số 3 cột · ③ "Cần xử lý" trống ⇒ chữ xanh nhẹ · ④ ô "·" (không có) mờ đi. ═════════ */
+var KI43 = { all: "chart", stuck: "flag", low: "users", pn: "mail" };
+var _vBoard43 = vBoard;
+vBoard = function(){
+  var h = _vBoard43.apply(this, arguments), op = LS.get("eh_proc43") === "1";
+  h = h.replace(/<section class="card cardp">(<div class="glegend">[\s\S]*?)<\/section>(?=<div class="kpis k4">)/, function(m, g){
+    return '<details class="v43-proc" data-v43="proc"' + (op ? " open" : "") + '><summary><b>Quy trình 5 giai đoạn · 5 cổng kiểm soát</b><span class="v43-dots">' +
+      GATES.map(function(x, i){ return '<i title="' + esc(x.phase) + '">' + (i + 1) + "</i>"; }).join("") + '</span><span class="v43-more">' + (op ? "Thu gọn" : "Xem") + "</span></summary>" + g + "</details>"; });
+  h = h.replace(/<p>5 giai đoạn · 5 cổng kiểm soát[\s\S]*?<\/p>/, '<p class="v43-sub">Sự kiện đang theo dõi, đang tắc ở cổng nào, tuyển sinh tới đâu.</p>');
+  var kp = h.indexOf('<div class="kpis k4">'), pr = h.indexOf('<details class="v43-proc"');
+  if (kp > 0 && pr > 0 && pr < kp){ var end = h.indexOf("</details>", pr) + 10, proc = h.slice(pr, end), rest = h.slice(end), k2 = rest.indexOf('<section class="card">'); h = h.slice(0, pr) + rest.slice(0, k2) + proc + rest.slice(k2); }
+  return h.replace(/(<button class="kpi v3k[^"]*" data-v3="bdf" data-f="(\w+)"[^>]*>)/g, function(m, b, f){ return b + '<i class="v43-ki" aria-hidden="true">' + ic(KI43[f] || "chart") + "</i>"; });
+};
+var _vEvent43 = vEvent;
+vEvent = function(e){
+  return _vEvent43.apply(this, arguments).replace(/<details class="e4att"([^>]*)>(<summary>[\s\S]*?Không có việc chờ duyệt)/, '<details class="e4att v43-ok"$1>$2');
+};
+document.addEventListener("toggle", function(ev){ var d = ev.target; if (d && d.getAttribute && d.getAttribute("data-v43") === "proc"){ LS.set("eh_proc43", d.open ? "1" : "0"); var m = d.querySelector(".v43-more"); if (m) m.textContent = d.open ? "Thu gọn" : "Xem"; } }, true);
+var _render43 = render;
+render = function(){ var r = _render43.apply(this, arguments);
+  try { Array.prototype.forEach.call(document.querySelectorAll("main td"), function(td){ if (td.textContent === "·") td.classList.add("v43-z"); }); } catch(x){}
+  return r; };
+/* đợt 2 — thẻ sự kiện: dải 5 cổng + tuyển sinh */
+var _evCard43 = evCard;
+evCard = function(e){
+  var h = _evCard43.apply(this, arguments), G, sk, cur, r;
+  try { G = gates(e); sk = stuckOf(G); cur = G.filter(function(g){ return g.cur; })[0]; r = regStats(e); } catch(x){ return h; }
+  var strip = '<div class="v43-gs" aria-hidden="true">' + G.map(function(g, i){ var c = g.state === "pass" ? "p" : g.state === "late" ? "l" : g.cur ? "c" : "";
+      return (i ? '<em class="' + (g.state === "pass" ? "p" : "") + '"></em>' : "") + '<i class="' + c + '" title="' + esc(g.k + " · " + g.name) + '">' + (g.state === "pass" ? "✓" : i + 1) + "</i>"; }).join("") + "</div>" +
+    '<div class="v43-gl">' + (sk ? '<b class="crit">Tắc ở ' + sk.k + " · " + esc(sk.name) + "</b>" : cur ? "<span>Đang ở <b>" + cur.k + " · " + esc(cur.name) + "</b></span><span>mốc " + fmt(cur.due) + "</span>" : "<b>Đã qua mọi cổng</b>") + "</div>" +
+    (r && r.target ? '<div class="v43-rg"><span>Tuyển sinh <b>' + r.reg + "/" + r.target + '</b></span><span class="bar"><i class="' + (r.low ? "low" : "") + '" style="width:' + Math.min(100, r.pct || 0) + '%"></i></span><span>' + (r.pct || 0) + "%</span></div>" : "");
+  return h.replace(/(<div class="(?:evsrc|ft)")/, strip + "$1");
+};
+/* đợt 2 — Việc của tôi: "Bắt đầu" thành nút nhẹ, "Xong" phụ thành nút biểu tượng */
+var _tcard43 = tcard;
+tcard = function(t){
+  return _tcard43.apply(this, arguments)
+    .replace(/<button class="btn sm" (data-setst="Đang làm" data-id="[^"]*")>Bắt đầu<\/button>/, '<button class="btn sm v43-gh" $1>' + ic("right") + "Bắt đầu</button>")
+    .replace(/(<div class="acts">[\s\S]*?)<button class="btn sm" (data-act="done" data-id="[^"]*")>([\s\S]*?)Xong<\/button>/, function(m, pre, at, icn){
+      return /class="btn sm pri"/.test(pre) ? pre + '<button class="btn sm v43-ic" ' + at + ' title="Đánh dấu xong" aria-label="Đánh dấu xong">' + icn + "</button>" : m; });
+};
+/* đợt 2 — menu máy tính: Tổng quan · Việc của tôi · Sự kiện · MKT Online · Báo cáo ▾ (Tuần này, Lịch, Phân tích, Trình bày) */
+var REP43 = [["dash", "Tuần này", "Việc trễ, chờ duyệt, đến hạn trong tuần", "flag"], ["cal", "Lịch", "Lịch tháng và cả năm FY68", "cal"], ["stats", "Phân tích", "Thực tế so với kế hoạch, đúng hạn theo người", "chart"], ["present", "Trình bày (họp)", "Sự kiện 90 ngày qua và 90 ngày tới", "file"]];
+function navFix43(){
+  var nav = document.querySelector("header.top nav.nav"); if (!nav || nav.querySelector(".v43-rep")) return;
+  var cur = S.view, on = REP43.some(function(x){ return x[0] === cur; });
+  REP43.forEach(function(x){ var a = nav.querySelector('a[href="#' + x[0] + '"]'); if (a) a.classList.add("v43-hid"); });
+  var w = document.createElement("span"); w.className = "v43-rep";
+  w.innerHTML = '<button type="button" aria-haspopup="menu" aria-expanded="false"' + (on ? ' aria-current="page"' : "") + ">" + ic("chart") + "Báo cáo" + (on ? " · " + esc(REP43.filter(function(x){ return x[0] === cur; })[0][1]) : "") + ' <span aria-hidden="true">▾</span></button><div class="v43-pop" role="menu" hidden>' +
+    REP43.map(function(x){ return '<a role="menuitem" href="#' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[3]) + "<span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></a>"; }).join("") + "</div>";
+  nav.appendChild(w);
+  var btn = w.firstChild, pop = w.lastChild;
+  btn.addEventListener("click", function(ev){ ev.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", String(!pop.hidden)); });
+  pop.addEventListener("click", function(){ pop.hidden = true; });
+}
+document.addEventListener("click", function(ev){ var p = document.querySelector(".v43-rep .v43-pop"); if (p && !p.hidden && !ev.target.closest(".v43-rep")){ p.hidden = true; } });
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape"){ var p = document.querySelector(".v43-rep .v43-pop"); if (p) p.hidden = true; } });
+var _render43b = render;
+render = function(){ var r = _render43b.apply(this, arguments); try { navFix43(); } catch(x){} return r; };
 window.EH_X = function(n){ return eval(n); };   /* ui2.js đọc hàm / biến nội bộ (chỉ đọc) */
 boot(false);
 })();
