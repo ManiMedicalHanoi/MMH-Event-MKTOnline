@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v4.3).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v4.4).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -16,6 +16,8 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
 - **Thông báo** (chuông): việc mới giao cho bạn, việc chờ bạn duyệt, bình luận nhắc tên bạn / ở việc của bạn — mỗi dòng ghi rõ bình luận ở việc nào. Không phải khung chat.
 - **Việc của tôi**: việc xếp theo hạn — tải file / dán link / gửi duyệt / xong ngay tại chỗ.
 - Email (backend): giao việc, chờ duyệt, trả lại, bình luận / @nhắc, nhắc cả đội, nhắc việc hằng ngày + tổng hợp thứ Hai. Cài đặt (bánh răng, quản lý).
+- **v4.4 (14/12/2026) — đăng nhập chỉ bằng mã 6 số** (người dùng: "bỏ lằng nhằng set mật khẩu; mỗi máy chỉ nhập code 6 số 1 lần, sau tự nhớ"): email công ty ⇒ **Gửi mã đăng nhập** (Training Hub `rhAuthStart`) ⇒ mã 6 số (`rhAuthVerify`) ⇒ vào app; bỏ ô mật khẩu, tự đăng nhập bằng mật khẩu đã lưu, bước "Đặt mật khẩu", hộp mời đặt mật khẩu và mục Đổi mật khẩu ở menu tên (app không gọi `rhAuthPw` / `rhAuthPwSet` nữa).
+  Phiên `mmh_tk` máy chủ cấp 365 ngày, dùng chung Report Hub / CRM / Tender Map, `AUTH.renew` vẫn tự gia hạn. Menu tên: các mục chèn thêm dùng mốc `<!--mp-->` trong `mePop()`. Service worker `ehapp-v44`.
 - **v4.3 (10/12/2026) — rà soát giao diện** (khối `v43-css` + script v4.3 cuối khối chính; người dùng chốt sau khi xem ảnh trước / sau): ① **Tổng quan**: 4 ô số lên đầu, có biểu tượng theo mức; sơ đồ 5 giai đoạn thu thành 1 dòng "Quy trình 5 giai đoạn · 5 cổng kiểm soát" bấm Xem để mở (nhớ `eh_proc43`).
   ② **Menu máy tính 5 mục**: Tổng quan · Việc của tôi · Sự kiện · MKT Online · **Báo cáo ▾** (Tuần này, Lịch, Phân tích, Trình bày); điện thoại giữ thanh dưới. ③ **Thẻ sự kiện** thêm dải 5 cổng (✓ đã qua · vàng đang tới · đỏ quá mốc) + dòng "Tắc ở / Đang ở …" + thanh tuyển sinh.
   ④ **Việc của tôi**: mỗi dòng 1 nút chính — "Bắt đầu" thành chữ nhẹ, "Xong" phụ thành ô ✓. ⑤ **Trang sự kiện trên điện thoại**: nút đầu trang chỉ biểu tượng, 6 con số 3 cột; tiêu đề màn, tiêu đề nhóm việc, đầu thẻ sự kiện gọn hơn.

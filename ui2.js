@@ -339,7 +339,7 @@ function top(){
     (S.me && S.me.manager ? '<button class="u2ib" data-act="settings" title="Cài đặt" aria-label="Cài đặt">' + ic("gear") + "</button>" : "") +
     '<button class="u2ib" id="reload" title="Tải lại dữ liệu" aria-label="Tải lại">' + ic("refresh") + "</button>" +
     (S.me && S.me.manager ? '<button class="u2pri" data-act="newevent">' + ic("plus") + "Sự kiện mới</button>" : "") +
-    (S.me ? '<span style="position:relative"><button type="button" class="u2me" data-act="me" aria-haspopup="menu" title="Tài khoản · đổi mật khẩu · đăng xuất">' + X("av")(S.me.pic) + "<span>" + esc(S.me.pic) + "<br><small>" + (S.me.manager ? "Quản lý" : "Thành viên") + "</small></span></button>" + (S.pop === "me" ? X("mePop")() : "") + "</span>" : "") + "</header>";
+    (S.me ? '<span style="position:relative"><button type="button" class="u2me" data-act="me" aria-haspopup="menu" title="Tài khoản · đăng xuất">' + X("av")(S.me.pic) + "<span>" + esc(S.me.pic) + "<br><small>" + (S.me.manager ? "Quản lý" : "Thành viên") + "</small></span></button>" + (S.pop === "me" ? X("mePop")() : "") + "</span>" : "") + "</header>";
 }
 
 U.render = function(){
