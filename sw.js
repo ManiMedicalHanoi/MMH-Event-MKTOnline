@@ -1,7 +1,7 @@
 /* Sự kiện MKT — service worker: chỉ lưu file của app (cùng nguồn, GET); trang chính luôn lấy bản mới trước, mất mạng mới dùng bản lưu.
    Dữ liệu (POST tới Apps Script) không qua đây. */
-var C = 'ehapp-v50';
-var SHELL = ['./', './index.html', './ui2.js', './sa-ban.js', './manifest.webmanifest', './img/mani_logo_box.png', './img/icon-192.png', './img/icon-512.png'];
+var C = 'ehapp-v51';
+var SHELL = ['./', './index.html', './ui2.js', './phong.js', './manifest.webmanifest', './img/mani_logo_box.png', './img/icon-192.png', './img/icon-512.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(C).then(function(c){ return c.addAll(SHELL).catch(function(){}); })); self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== C; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener('fetch', function(e){
