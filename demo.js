@@ -258,25 +258,87 @@
       rows.map(function(r){ return '<tr><td style="padding:5px 14px 5px 0;color:#4F5B68;border-bottom:1px solid #E3EAF2">' + h(r[0]) + '</td><td style="padding:5px 0;font-weight:600;border-bottom:1px solid #E3EAF2">' + h(r[1]) + "</td></tr>"; }).join("") + "</table><p>Quý đối tác có thể xem số đăng ký cập nhật hằng ngày tại: <a href=\"" + link + "\">" + link + "</a></p><p>Mọi trao đổi xin vui lòng phản hồi email này.</p><p>Trân trọng,<br><b>" + h(e.Owner) + "</b><br>Marketing · MANI Medical Hanoi</p></div>";
     return { to: pt.email, cc: [pt.cc, e.Owner ? "email của " + e.Owner : ""].filter(Boolean).join(", "), subject: (rule === "final" ? "Nhắc lịch" : "Cập nhật đăng ký") + " — " + e.name, html: html, from: e.Owner,
       text: "Kính gửi Quý đối tác " + pt.name + ",\n\n" + lead + "\n\n" + rows.map(function(r){ return "- " + r[0] + ": " + r[1]; }).join("\n") + "\n\nXem số đăng ký cập nhật hằng ngày: " + link + "\n\nTrân trọng,\n" + e.Owner + "\nMarketing · MANI Medical Hanoi" }; }
-  /* v3.3 — mẫu việc giả lập theo bố cục sheet Event form_Task (3 khối, 3 giai đoạn) */
+  /* v4.5 — mẫu việc BỊA theo bố cục SOP "Master v3" (7 loại việc, 4 giai đoạn, đầu mục cần nộp). Mẫu thật máy chủ đọc từ Google Sheet, không chép vào kho công khai. */
   var FORM9 = (function(){
-    var mk = function(key, rows){ var phases = [], ph = null; rows.forEach(function(r){ if (/^(I|II|III)$/.test(r[0])){ ph = { no: r[0], name: r[1], tasks: [] }; phases.push(ph); return; }
-      var off = function(x){ var m = /^D\s*([+-–]\s*\d+)?$/.exec(x); return m ? (m[1] ? +m[1].replace(/[–\s]/g, "").replace(/^-/, "-") : 0) : null; };
-      ph.tasks.push({ no: r[0], title: r[1], pic: r[2], s: off(r[3]), e: off(r[4]), sText: r[3], eText: r[4], key: key + "|" + ph.no + "|" + r[1] }); }); return { label: key, phases: phases }; };
-    return { ok: true, sheet: "Event form_Task", at: "2026-11-18T09:00:00", forms: {
-      EXHIBITION: mk("EXHIBITION", [["I", "CHUẨN BỊ"], ["1", "Đăng ký gian hàng với BTC", "Thuong", "D -120", "D -90"], ["2", "Lên kế hoạch tổng thể, ngân sách", "Thuong", "D -90", "D -75"],
-        ["3", "Thiết kế gian hàng (booth)", "Duc Anh", "D -60", "Theo hạn BTC"], ["4", "Đặt in ấn phẩm, standee", "Duc Anh", "D -30", "D -14"], ["5", "Chuẩn bị hàng trưng bày, quà tặng", "Trang", "D -21", "D -7"],
-        ["6", "Bài đăng thông báo tham gia triển lãm", "Minh Trang", "D -14", "D -7"], ["II", "TRONG TRIỂN LÃM"], ["1", "Setup gian hàng", "Trang", "D -1", "D -1"], ["2", "Trực gian hàng, thu thông tin khách", "Thuong", "D", "D"],
-        ["3", "Chụp ảnh, livestream", "Minh Trang", "D", "D"], ["III", "SAU TRIỂN LÃM"], ["1", "Tổng hợp danh sách khách, chuyển Sales", "Thuong", "D +1", "D +3"], ["2", "Báo cáo kết quả, chi phí", "Thuong", "D +3", "D +7"], ["3", "Bài đăng tổng kết", "Minh Trang", "D +1", "D +5"]]),
-      SEMINAR: mk("SEMINAR", [["I", "TRƯỚC SỰ KIỆN"], ["1", "Chốt KOL, chủ đề, địa điểm", "Thuong", "D -60", "D -45"], ["2", "Key visual, poster", "Duc Anh", "D -40", "D -30"], ["3", "Form đăng ký + bài đăng mở đăng ký", "Minh Trang", "D -30", "D -28"],
-        ["4", "Chia chỉ tiêu tuyển sinh cho NPP", "Thuong", "D -30", "D -25"], ["5", "Chuẩn bị quà, tài liệu", "Trang", "D -14", "D -3"], ["II", "TRONG SỰ KIỆN"], ["1", "Check-in, ký tay", "Trang", "D", "D"], ["2", "Chụp ảnh, quay video", "Minh Trang", "D", "D"],
-        ["III", "SAU SỰ KIỆN"], ["1", "Gửi thư cảm ơn, khảo sát", "Thuong", "D +1", "D +3"], ["2", "Follow up khách cùng NPP", "Thuong", "D +1", "D +14"], ["3", "Báo cáo sự kiện", "Thuong", "D +3", "D +7"]]),
-      WORKSHOP: mk("WORKSHOP", [["I", "TRƯỚC SỰ KIỆN"], ["1", "Chốt giảng viên, nội dung thực hành", "Thuong", "D -45", "D -30"], ["2", "Chuẩn bị hàng thực hành", "Trang", "D -21", "D -7"], ["3", "Poster + form đăng ký", "Duc Anh", "D -30", "D -25"],
-        ["II", "TRONG SỰ KIỆN"], ["1", "Setup phòng, dụng cụ", "Trang", "D -1", "D"], ["III", "SAU SỰ KIỆN"], ["1", "Follow up, ra đơn", "Thuong", "D +1", "D +14"], ["2", "Báo cáo sự kiện", "Thuong", "D +3", "D +7"]]) } };
+    var PH = ["Trước sự kiện – Kế hoạch", "Trước sự kiện – Triển khai", "Trong sự kiện", "Sau sự kiện"];
+    var off = function(x){ var m = /^D([+-]\d+)?$/.exec(x); return m ? +(m[1] || 0) : null; };
+    var mk = function(fk, rows){ var phases = PH.map(function(n, i){ return { no: String(i + 1), name: n, tasks: [] }; });
+      rows.forEach(function(r, i){ var ph = phases[r[0] - 1], c = /^\(Nếu ([^)]*)\)\s*/.exec(r[2]), s = off(r[4]), e = off(r[5]);
+        var t = { no: String(i + 1), type: r[1], title: c ? r[2].slice(c[0].length) : r[2], pic: r[3], s: s, e: e, sText: r[4], eText: r[5], res: r[6].split("; ") };
+        if (c) t.cond = c[1]; if (r[7]) t.freq = r[7]; if (r[8]) t.form = r[8]; if (r[9]) t.note = r[9];
+        if (s === 0 && r[0] === 4) t.sC = 1; if (e === 0 && r[0] >= 3) t.eC = 1; if (r[5] === "Trong tháng") t.eM = 1;
+        t.key = fk + "|" + ph.no + "|" + nk(t.title); ph.tasks.push(t); });
+      return { label: fk, phases: phases.filter(function(p){ return p.tasks.length; }) }; };
+    var G = "https://docs.google.com/spreadsheets/d/MAU/edit";
+    var chung = function(ten){ return [
+      [1, "plan", "Chốt chủ đề, ngày, số khách dự kiến", "Lan Anh", "D-60", "D-55", "Chủ đề, ngày; số khách; lý do tổ chức"],
+      [1, "plan", "Lập ngân sách quý", "Hải Yến", "Đầu quý", "Đầu quý", "Ngân sách theo hạng mục; người duyệt", "Hằng quý", "Bảng ngân sách (mẫu) | " + G],
+      [1, "kol", "Chốt báo cáo viên, chủ đề trình bày", "Lan Anh", "D-55", "D-45", "Tên báo cáo viên; chủ đề; lịch di chuyển"],
+      [1, "logi", "So sánh và chốt địa điểm", "Hải Yến", "D-55", "D-45", "Bảng so sánh 3 nơi; địa điểm đã chốt", "", "Bảng so sánh địa điểm (mẫu)"],
+      [1, "plan", "Phân công nhân sự trước, trong, sau " + ten, "Lan Anh", "D-50", "D-45", "Bảng phân công"],
+      [1, "plan", "Họp duyệt kế hoạch tổng thể", "Lan Anh", "D-45", "D-42", "Kế hoạch đã duyệt; biên bản họp", "", "", "Duyệt xong mới ký hợp đồng"],
+      [2, "kol", "Hợp đồng KOL: soạn, trình ký", "Lan Anh", "D-42", "D-32", "Hợp đồng đã ký"],
+      [2, "logi", "(Nếu báo cáo viên ở tỉnh khác) Đặt vé, khách sạn", "Hải Yến", "D-35", "D-21", "Vé khứ hồi; xác nhận phòng"],
+      [2, "design", "Thiết kế poster, bài đăng tuyển sinh", "Đức Anh", "D-40", "D-32", "File in; file đăng; bản đã duyệt", "", "Phiếu yêu cầu thiết kế (mẫu) | " + G, "Gửi yêu cầu ngay sau khi duyệt kế hoạch"],
+      [2, "comm", "Mở form đăng ký (có mục đồng ý dữ liệu)", "Minh Khoa", "D-32", "D-30", "Link form; link bảng trả lời"],
+      [2, "comm", "Đăng bài tuyển sinh", "Minh Khoa", "D-30", "D-1", "Link từng bài", "Theo lịch đăng", "Lịch nội dung (mẫu)"],
+      [2, "comm", "Cập nhật số đăng ký cho đội", "Minh Khoa", "D-30", "D-1", "Số đăng ký; mức đạt so với mục tiêu", "Hằng tuần"],
+      [2, "print", "In và nghiệm thu ấn phẩm", "Minh Khoa", "D-9", "D-5", "Biên bản nghiệm thu; ảnh ấn phẩm"],
+      [2, "data", "Rà soát dữ liệu khách đăng ký", "Lan Anh", "D-7", "D-5", "Danh sách đủ thông tin; danh sách cần bổ sung"],
+      [2, "kol", "Họp với NPP trước sự kiện", "Lan Anh", "D-7", "D-3", "Biên bản họp"],
+      [2, "logi", "(Nếu ngoài Hà Nội) Gửi đồ đến địa điểm", "Hải Yến", "D-6", "D-3", "Phiếu gửi hàng; ảnh khi nhận"],
+      [2, "logi", "Set up địa điểm", "Hải Yến", "D-1", "D-1", "Ảnh set up"]]; };
+    var sau = [
+      [4, "logi", "Thu dọn, kiểm đếm hàng", "Hải Yến", "D", "D", "Số lượng mang về; hàng hỏng, thiếu"],
+      [4, "comm", "Đăng bài cảm ơn, lưu ảnh vào folder", "Minh Khoa", "D+1", "D+2", "Link bài; link folder ảnh"],
+      [4, "data", "Đối chiếu dữ liệu khách tham dự", "Lan Anh", "D+1", "D+3", "Danh sách đã bỏ trùng"],
+      [4, "data", "Lập báo cáo sự kiện", "Lan Anh", "D+2", "D+4", "Số khách; doanh số; bài học"],
+      [4, "logi", "Tổng hợp chi phí thực tế", "Hải Yến", "D+1", "Trong tháng", "Bảng chi phí; hoá đơn"],
+      [4, "data", "Follow-up khách quan tâm", "Sales team", "D+1", "D+14", "Khách đã liên hệ; đơn hàng", "Hằng tuần"]];
+    return { ok: true, v3: 3, sheet: "Master v3 (mẫu)", tabs: ["Exhibition", "Seminar", "Workshop"], at: now(), newer: 0, srcUrl: G, forms: {
+      EXHIBITION: mk("EXHIBITION", chung("triển lãm").slice(0, 7).concat([
+        [2, "design", "Thiết kế gian hàng", "Đức Anh", "D-60", "D-30", "Phối cảnh; bản vẽ đã duyệt"], [2, "logi", "Đăng ký thẻ nhân sự gian hàng", "Hải Yến", "D-21", "Theo hạn ban tổ chức", "Danh sách nhân sự"], [2, "print", "Chuẩn bị hàng trưng bày", "Minh Khoa", "D-21", "D-3", "Danh sách hàng; phiếu xuất"],
+        [2, "kol", "(Nếu có hội thảo vệ tinh) Chốt lịch phiên trình bày", "Lan Anh", "D-40", "D-30", "Lịch phiên"],
+        [3, "logi", "Trực gian hàng, tư vấn", "Sales team", "D", "D", "Số khách tư vấn", "Hằng ngày"], [3, "data", "Thu lead có đồng ý dữ liệu", "Lan Anh / Minh Khoa", "D", "D", "Số lead; danh sách lead", "Hằng ngày"], [3, "comm", "Chụp ảnh, quay video", "Minh Khoa", "D", "D", "Link folder ảnh", "Hằng ngày"]], sau)),
+      SEMINAR: mk("SEMINAR", chung("hội thảo").concat([[3, "logi", "Check-in: ký xác nhận tham dự", "Sales team", "D", "D", "Danh sách đã ký"], [3, "comm", "Dẫn chương trình", "MMH Team", "D", "D", "Kịch bản đã dùng"], [3, "data", "Khảo sát sau sự kiện (QR)", "Minh Khoa", "D", "D", "Link kết quả"], [3, "comm", "Chụp ảnh, quay video", "Lan Anh / Minh Khoa", "D", "D", "Link folder ảnh"]], sau)),
+      WORKSHOP: mk("WORKSHOP", chung("workshop").concat([[2, "logi", "Chuẩn bị đồ thực hành", "Hải Yến", "D-21", "D-7", "Danh sách đồ; số lượng theo bàn", "", "Danh mục đồ thực hành (mẫu)"], [3, "logi", "Check-in: ký xác nhận tham dự", "Sales team", "D", "D", "Danh sách đã ký"], [3, "logi", "Hỗ trợ bàn thực hành", "Sales team", "D", "D", "Phân bàn"], [3, "data", "Khảo sát sau sự kiện (QR)", "Minh Khoa", "D", "D", "Link kết quả"], [3, "comm", "Chụp ảnh, quay video", "Lan Anh / Minh Khoa", "D", "D", "Link folder ảnh"]], sau)) } };
+  })();
+  /* tạo việc từ mẫu — cùng luật máy chủ (MKT_EventHubFormV3.gs ▸ ehV3Fields_) */
+  var ROLE9 = { plan: "Owner", kol: "Owner", comm: "Digital", design: "Design", print: "Design", logi: "Trade", data: "Owner" };
+  function shift9(s, n){ var b = new Date(s + "T00:00:00"); b.setDate(b.getDate() + n); return iso(b); }
+  function due9(e, o, u){ if (o === "" || o == null) return ""; var en = e.end || e.start; if (u === "Cuối tháng"){ var z = new Date(en + "T00:00:00"); return iso(new Date(z.getFullYear(), z.getMonth() + 1, 0)); } return shift9(u === "Ngày cuối" || o > 0 ? en : e.start, +o); }
+  function start9(e, so){ var m = /^([SC])([+-]?\d+)$/.exec(so || ""); return m ? shift9(m[1] === "C" ? (e.end || e.start) : e.start, +m[2]) : ""; }
+  function co9(raw, pic){ return String(raw).split("/").map(function(x){ return x.trim(); }).filter(function(x){ return x !== pic; }).join(" / "); }
+  function v3Fields(e, t, p){ var o = t.eM ? 0 : t.e != null ? t.e : t.eText ? "" : t.s == null ? "" : t.s, u = t.eM ? "Cuối tháng" : t.eC ? "Ngày cuối" : "", so = t.s == null ? "" : (t.sC || t.s > 0 ? "C" : "S") + (t.s > 0 ? "+" : "") + t.s, man = p.due || "";
+    if (man){ o = ""; u = ""; }
+    return { pic: p.pic || "", pic2: !p.pic || /team/i.test(t.pic) || t.pic.indexOf(p.pic) >= 0 ? co9(t.pic, p.pic) : "", due: man || due9(e, o, u), offset: o, unit: u, dueManual: man ? "x" : "", startAt: start9(e, so), sOffset: so, hint: o === "" && !man ? t.eText : "",
+      type: t.type, role: ROLE9[t.type], freq: t.freq || "", deliver: t.res.join("; "), got: "", proof: "file", form: t.form || "", tnote: t.note || "" }; }
+  function form9Of(e){ return FORM9.forms[/triển lãm|trien lam|exhib/i.test(e.type) ? "EXHIBITION" : /workshop/i.test(e.type) ? "WORKSHOP" : "SEMINAR"]; }
+  function pick9(e, picks, late){
+    var want = {}, out = [], par = {}, have = {}, ord = 0; picks.forEach(function(x){ want[x.key] = x; });
+    D.tasks.forEach(function(t){ if (t.eventId !== e.id) return; ord = Math.max(ord, +t.order || 0); if (!t.parentId && t.phase) par[t.phase] = t.id; else have[nk(t.title)] = 1; });
+    form9Of(e).phases.forEach(function(ph){ var pn = ph.no + " · " + ph.name, ch = ph.tasks.filter(function(t){ return want[t.key] && !have[nk(t.title)]; }); if (!ch.length) return;
+      if (!par[pn]){ par[pn] = uid("T"); out.push({ id: par[pn], eventId: e.id, parentId: "", group: pn, title: ph.name, pic: e.Owner || "", due: "", status: "Chưa làm", order: ++ord, phase: pn, sample: e.sample || "", updatedAt: now(), updatedBy: ME.pic }); }
+      ch.forEach(function(t){ out.push(Object.assign({ id: uid("T"), eventId: e.id, parentId: par[pn], group: pn, title: t.title, status: "Chưa làm", note: "", order: ++ord, phase: pn, formKey: "v3", milestone: "-", sample: e.sample || "", updatedAt: now(), updatedBy: ME.pic }, v3Fields(e, t, want[t.key]))); }); });
+    if (late === "nen"){ var lp = compress(e, out); if (lp && !e.latePlan) e.latePlan = String(lp); }
+    D.tasks = D.tasks.concat(out); return out;
+  }
+  /* 1 sự kiện mẫu dùng sẵn việc theo SOP v3: việc đã qua hạn phần lớn đã xong */
+  if (!window.EH_DEMO_DATA) (function(){
+    var e = D.events.filter(function(x){ return x.sample && /workshop|hội thảo/i.test(x.type) && x.start > add(20); }).sort(function(a, b){ return a.start < b.start ? -1 : 1; })[0]; if (!e) return;
+    var ids = {}; D.tasks.forEach(function(t){ if (t.eventId === e.id) ids[t.id] = 1; });
+    D.tasks = D.tasks.filter(function(t){ return t.eventId !== e.id; }); ["files", "comments", "log"].forEach(function(k){ D[k] = (D[k] || []).filter(function(x){ return !ids[x.taskId]; }); });
+    var T = pick9(e, form9Of(e).phases.reduce(function(a, p){ return a.concat(p.tasks); }, []).filter(function(t){ return !t.cond || /ngoài/.test(t.cond); }).map(function(t){ var x = t.pic.split("/")[0].trim(); return { key: t.key, pic: /sales/i.test(x) ? e.Sales : /team/i.test(x) ? "" : x }; }), "giu"), k = 0;
+    T.forEach(function(t){ if (!t.parentId) return; var n = t.deliver.split("; ").length, full = Array.apply(null, Array(n)).map(function(z, i){ return "x" + i; }).join(" ");
+      if (t.due && t.due < iso(T0)){ if (++k % 7 === 5){ t.status = "Đang làm"; t.got = n > 1 ? "x0" : ""; } else { t.status = "Xong"; t.got = full; t.doneAt = t.due + "T10:00:00"; } } else if (t.startAt && t.startAt <= iso(T0)) t.status = "Đang làm"; });
+    e.latePlan = "";
   })();
   window.EH_DEMO = { data: D, api: function(action, p){
     N = [];
-    if (action === "ehForm") return ok(FORM9);
+    if (action === "ehForm"){
+      if (p.op === "src"){ if (!ME.manager) return ok({ ok: false, error: "Chỉ quản lý được đổi nguồn mẫu việc." });
+        if (p.url && !/\/d\//.test(p.url)) return ok({ ok: false, error: "Dán link Google Sheet có 3 tab “Master v… - Exhibition / Seminar / Workshop”." }); }
+      return ok(Object.assign({}, FORM9, { at: now() }, ME.manager ? {} : { srcUrl: "" })); }
     if (action === "ehFolders") return ok({ root: "https://drive.google.com/drive/folders/demo", online: "https://drive.google.com/drive/folders/demo2", speakers: [{ id: "d1", name: "DR. NGUYEN VAN A (mẫu)" }, { id: "d2", name: "DR. TRAN THI B (mẫu)" }], tpl: { url: "#", name: "MẪU · File kế hoạch sự kiện" } });
     if (action === "ehBoot" && !D.apv){ var e9 = D.events.filter(function(x){ return x.sample || true; })[2] || D.events[0];
       D.apvSteps = [{ who: "Thuong", label: "Thương duyệt" }, { who: "Giang", label: "Giang xác nhận nội dung" }, { who: "Tuyen", label: "Chị Tuyên duyệt cuối" }];
@@ -346,16 +408,8 @@
       if (op === "apv.post"){ ax.postUrl = d.url; ax.status = "Đã đăng"; ax.hist.push({ at: now(), by: ME.pic, act: "Đã đăng bài", note: d.url }); return ok({ apv: ax }); }
       if (op === "apv.delete"){ D.apv = D.apv.filter(function(x){ return x.id !== d.id; }); return ok({}); } }
     if (op === "event.pick"){ var pe9 = by(D.events, "id", d.eventId); if (!canEv(pe9)) return ok({ ok: false, error: "Chỉ Owner sự kiện hoặc quản lý được thêm việc theo mẫu." });
-      var F9 = FORM9.forms[/trien lam|triển lãm|exhib/i.test(pe9.type) ? "EXHIBITION" : /workshop/i.test(pe9.type) ? "WORKSHOP" : "SEMINAR"], want9 = {}, out9 = [], par9 = {}, ord9 = 0;
-      (d.picks || []).forEach(function(x){ want9[x.key] = x; });
-      var due9 = function(o){ if (o == null) return ""; var b = new Date((o > 0 ? (pe9.end || pe9.start) : pe9.start) + "T00:00:00"); b.setDate(b.getDate() + o); return b.getFullYear() + "-" + ("0" + (b.getMonth() + 1)).slice(-2) + "-" + ("0" + b.getDate()).slice(-2); };
-      D.tasks.forEach(function(t){ if (t.eventId === pe9.id){ ord9 = Math.max(ord9, +t.order || 0); if (!t.parentId && t.phase) par9[t.phase] = t.id; } });
-      F9.phases.forEach(function(ph){ var pn = ph.no + " · " + ph.name, ch = ph.tasks.filter(function(t){ return want9[t.key]; }); if (!ch.length) return;
-        if (!par9[pn]){ par9[pn] = uid("T"); out9.push({ id: par9[pn], eventId: pe9.id, parentId: "", group: pn, title: ph.name, pic: "", due: "", status: "Chưa làm", order: ++ord9, phase: pn, updatedAt: now(), updatedBy: ME.pic }); }
-        ch.forEach(function(t){ var dO = t.e != null ? t.e : (t.eText ? null : t.s); out9.push({ id: uid("T"), eventId: pe9.id, parentId: par9[pn], group: pn, title: t.title, pic: want9[t.key].pic || "", due: due9(dO), offset: dO == null ? "" : dO,
-          startAt: due9(t.s), hint: t.eText && t.e == null ? t.eText : "", status: "Chưa làm", proof: "", order: ++ord9, phase: pn, formKey: "x", milestone: "-", updatedAt: now(), updatedBy: ME.pic }); }); });
-      D.tasks = D.tasks.concat(out9); log("Thêm việc theo mẫu", pe9.id, "", out9.length + " việc");
-      return reply({ tasks: out9 }); }
+      var out9 = pick9(pe9, d.picks || [], d.late); if (!out9.length) return ok({ ok: false, code: "STALE", error: "Các việc này đã có." });
+      log("Thêm việc theo mẫu", pe9.id, "", out9.length + " việc"); return reply({ tasks: out9, event: pe9 }); }
     if (op === "event.add"){ if (!ME.manager) return ok({ ok: false, error: "Chỉ quản lý được tạo sự kiện mới." });
       var ne = Object.assign({}, d, { id: "EV" + d.start.replace(/-/g, "").slice(2) + "-" + uid("").slice(-4), follow: "Có", src: "APP", updatedAt: now(), updatedBy: ME.pic }); delete ne.template; delete ne.notify;
       var nt = d.template === false ? [] : tasksFor(ne, null, false), lp = compress(ne, nt); if (lp) ne.latePlan = String(lp);   /* v2.4: dồn hạn (không Bỏ qua) */
@@ -370,7 +424,7 @@
       var old = {}, moved = []; D.roles.forEach(function(r){ old[r] = ev[r] || ""; }); var os = ev.start, oe = ev.end;
       Object.keys(d).forEach(function(k){ if (k !== "id" && k !== "notify") ev[k] = d[k]; });
       D.roles.forEach(function(r){ if (r in d) D.tasks.forEach(function(t){ if (t.eventId === ev.id && t.role === r && t.status !== "Xong" && (t.pic || "") === old[r]){ t.pic = d[r]; moved.push(t); if (t.pic && t.parentId) mail(t.pic, "assign", ev, t, "Bạn được giao việc · " + ev.name); } }); });
-      if (ev.start !== os || ev.end !== oe) D.tasks.forEach(function(t){ if (t.eventId !== ev.id || t.dueManual || t.offset == null || t.offset === "") return; t.due = t.offset <= 0 ? add(ddiff(iso(T0), ev.start) + t.offset) : add(ddiff(iso(T0), ev.end || ev.start) + Math.ceil(t.offset * 1.4)); if (moved.indexOf(t) < 0) moved.push(t); });
+      if (ev.start !== os || ev.end !== oe) D.tasks.forEach(function(t){ if (t.eventId !== ev.id || t.dueManual) return; if (t.sOffset){ t.startAt = start9(ev, t.sOffset); if (t.offset !== "") t.due = due9(ev, t.offset, t.unit); if (moved.indexOf(t) < 0) moved.push(t); return; } if (t.offset == null || t.offset === "") return; t.due = t.offset <= 0 ? add(ddiff(iso(T0), ev.start) + t.offset) : add(ddiff(iso(T0), ev.end || ev.start) + Math.ceil(t.offset * 1.4)); if (moved.indexOf(t) < 0) moved.push(t); });
       log("Sửa sự kiện", ev.id, "", Object.keys(d).filter(function(k){ return k !== "id"; }).map(function(k){ return k + " → " + d[k]; }).join(" · ")); return reply({ event: ev, tasks: moved }); }
     if (op === "comment.add"){ var ce = by(D.events, "id", d.eventId), ct = d.taskId ? by(D.tasks, "id", d.taskId) : null;
       var c = { id: uid("C"), eventId: d.eventId, taskId: d.taskId || "", by: ME.pic, at: now(), text: d.text, mentions: PEOPLE.filter(function(n){ return d.text.indexOf("@" + n) >= 0; }).join(", "), sample: ce.sample };
@@ -420,10 +474,10 @@
     if (op === "task.delete"){ if (!canEv(by(D.events, "id", tk.eventId))) return ok({ ok: false, error: "Chỉ quản lý hoặc Owner được xoá việc." });
       D.tasks = D.tasks.filter(function(t){ return t.id !== tk.id && t.parentId !== tk.id; }); window.EH_DEMO.data.tasks = D.tasks; log("Xoá việc", tk.eventId, tk.id, tk.title); return ok({}); }
     if (op === "task.update"){ var e3 = by(D.events, "id", tk.eventId), boss = canEv(e3), st0 = tk.status;
-      if (!boss && tk.pic !== ME.pic) return ok({ ok: false, error: "Bạn không phụ trách việc này." });
+      if (!boss && tk.pic !== ME.pic && String(tk.pic2 || "").split(" / ").indexOf(ME.pic) < 0) return ok({ ok: false, error: "Bạn không phụ trách việc này." });
       if (!boss && ["title", "pic", "due", "proof", "priority", "milestone"].some(function(k){ return k in d && d[k] !== tk[k]; })) return ok({ ok: false, error: "Chỉ Owner / quản lý được đổi người, hạn, yêu cầu nộp." });
       if (d.status === "Pending" && !(d.block || tk.block)) return ok({ ok: false, code: "BLOCK", error: "Ghi rõ lý do Pending (cần ai hỗ trợ) để Owner biết." });
-      if (d.status === "Xong" && tk.proof && !String(("result" in d ? d.result : tk.result) || "").trim() && !D.files.some(function(f){ return f.taskId === tk.id && (tk.proof !== "image" || f.kind === "image"); }))   /* v2.7: kết quả bằng chữ cũng đủ */
+      if (d.status === "Xong" && tk.proof && !String(("result" in d ? d.result : tk.result) || "").trim() && !(tk.deliver && String("got" in d ? d.got : tk.got || "").split(" ").filter(Boolean).length >= tk.deliver.split(";").length) && !D.files.some(function(f){ return f.taskId === tk.id && (tk.proof !== "image" || f.kind === "image"); }))   /* v2.7: kết quả bằng chữ cũng đủ */
         return ok({ ok: false, code: "PROOF", error: (tk.proof === "link" ? "Dán link" : "Tải file") + " hoặc ghi kết quả bằng chữ trước khi chuyển Xong." });
       var picCh = "pic" in d && d.pic !== tk.pic;
       Object.keys(d).forEach(function(k){ if (k !== "id" && k !== "notify" && k !== "reason") tk[k] = d[k]; }); if (d.status === "Xong") tk.doneAt = now(); if ("due" in d) tk.dueManual = "x"; tk.updatedAt = now(); tk.updatedBy = ME.pic;
