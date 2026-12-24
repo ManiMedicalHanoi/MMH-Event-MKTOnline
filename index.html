@@ -1680,6 +1680,8 @@ html.sb3-on{overflow:hidden}
 .sb3-h{position:absolute;left:clamp(18px,3.4vw,56px);top:clamp(16px,3.6vh,40px);max-width:min(760px,56vw);pointer-events:none}
 .sb3-h p{margin:0}
 .sb3-h .k{font-size:16px;color:#496B87;font-weight:600}
+.sb3-h .k .at{margin-left:12px;font-size:13.5px;font-weight:500;color:#5A6B79}.sb3-h .k .at.new{color:#22384A;font-weight:600;background:#FFE100;border-radius:5px;padding:2px 8px}
+.sb-lay.still .sb-l{transition:none}
 .sb3-h .g{display:flex;align-items:baseline;gap:.35em;flex-wrap:wrap;font-size:clamp(21px,2.1vw,32px);line-height:1.1;font-weight:600;color:#22384A;margin-top:2px}
 .sb3-h .g b{font-size:clamp(64px,8.6vw,136px);line-height:.98;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .sb3-h .g strong{font-size:clamp(28px,3.4vw,52px);line-height:1.08;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
@@ -4968,7 +4970,7 @@ function sbData(){
     return { id: e.id, name: e.name, owner: e.Owner || "", dates: evDates(e), dday: dday(e).big, past: past, recent: past && end >= back, closed: !!e.closedAt, track: !!trk[e.id], reg: st.reg, target: st.target, pace: past ? 0 : st.paceN, low: st.low && !past, act: +e.actual || +off.aPart || 0, fuT: fT, fuD: fD,
       stuck: sk ? { i: sk.i, k: sk.k, due: fmt(sk.due), miss: sk.miss.map(function(c){ return c.t; }) } : null, gate: cur ? { i: cur.i, k: cur.k, due: fmt(cur.due) } : null };
   });
-  var n = new Date(S.loadedAt || Date.now());
+  var n = new Date(S.loadedAt || S.fromCache || Date.now());
   return { fy: "FY68", todayTxt: fmt(TISO), at: ("0" + n.getHours()).slice(-2) + ":" + ("0" + n.getMinutes()).slice(-2) + " " + fmt(iso(n)), gates: GATES.map(function(g){ return { k: g.k, phase: g.phase }; }), events: out, tasks: T };
 }
 var SB5 = { p: null, q: false };
@@ -4979,7 +4981,7 @@ function sbLoad(){
 function sbShow(scene){
   sbLoad().then(function(M){
     if (!M.ok()){ toast("Máy này không vẽ được 3D, app mở bản bảng số.", true); location.hash = "present"; return; }
-    var from = S.view; M.show(sbData(), { scene: scene || 1, onClose: function(){ if (location.hash === "#show") history.replaceState(null, "", "#" + (from === "present" || from === "stats" ? from : "board")); render(); }, onFail: function(){ location.hash = "present"; } });
+    var from = S.view, D = sbData(); SB5.sd = D; SB5.ssig = sbSig(D); M.show(D, { scene: scene || 1, onClose: function(){ if (location.hash === "#show") history.replaceState(null, "", "#" + (from === "present" || from === "stats" ? from : "board")); render(); }, onFail: function(){ location.hash = "present"; } });
   }).catch(function(e){ toast(e.message, true); });
 }
 window.addEventListener("hashchange", function(){ if (/^#show/.test(location.hash)) sbShow(+location.hash.split("/")[1] || 1); else if (window.SB3D && window.SB3D.cur) window.SB3D.cur.close(); });
@@ -4998,9 +5000,20 @@ function sbHero(){
     '<div class="s5-slot"></div><div class="s5-f"><div class="s5-seg" role="group" aria-label="Xem theo">' + S5.map(function(x){ return '<button type="button" data-s5="' + x[0] + '" aria-pressed="' + (SB5.k === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" + dotLeg(1) + '<button type="button" class="s5-hide" data-s5="off">Ẩn</button></div></section>';
 }
 function sbSig(D){ return JSON.stringify([D.todayTxt, D.events, D.tasks.map(function(t){ return [t.id, t.st, t.pic, t.due, t.title]; })]); }
+/* nút góc xem: ẩn góc chưa có dữ liệu, tô góc đang xem */
+function sbSeg(){ var A = SB5.api; if (!A) return; var has = A.scenes.map(function(s){ return s.key; }), k = has[A.i]; Array.prototype.forEach.call(document.querySelectorAll(".s5-seg [data-s5]"), function(b){ b.style.display = has.indexOf(b.dataset.s5) < 0 ? "none" : ""; if (k) b.setAttribute("aria-pressed", String(b.dataset.s5 === k)); }); }
+/* trình chiếu đang mở: dữ liệu vừa tải về ⇒ đổi ngay trên hình và nói đổi gì */
+function sbDiff(a, b){
+  var R = {}, T = {}, dr = 0, up = 0, done = 0, add = 0, oth = 0, out = []; a.events.forEach(function(e){ R[e.id] = e.reg; }); a.tasks.forEach(function(t){ T[t.id] = t.st; });
+  b.events.forEach(function(e){ var d = e.reg - (R[e.id] || 0); if (d > 0) up += d; else dr -= d; });
+  b.tasks.forEach(function(t){ var o = T[t.id]; if (o === undefined) add++; else if (o !== t.st){ if (t.st === "done") done++; else oth++; } });
+  if (up) out.push("thêm " + up + " khách"); if (dr) out.push("bớt " + dr + " khách"); if (done) out.push(done + " việc vừa xong"); if (add) out.push(add + " việc mới"); if (oth) out.push(oth + " việc đổi trạng thái");
+  return out.join(", ") || "có thay đổi";
+}
+function sbLive(){ var c = window.SB3D && window.SB3D.cur; if (!c || !S.D) return; var D = sbData(), g = sbSig(D); if (!D.events.length) return; var w = g === SB5.ssig ? "" : sbDiff(SB5.sd, D); SB5.sd = D; SB5.ssig = g; c.update(D, w); }
 function sbAttach(){
   var slot = S.view === "board" && document.querySelector(".s5-slot"); if (!slot || SB5.bad) return;
-  if (SB5.host){ slot.appendChild(SB5.host); var D = sbData(), g = sbSig(D); if (SB5.api){ if (g !== SB5.sig){ SB5.sig = g; SB5.api.update(D); } else SB5.api.wake(); } return; }
+  if (SB5.host){ slot.appendChild(SB5.host); sbSeg(); if (window.SB3D && window.SB3D.cur) return; var D = sbData(), g = sbSig(D); if (SB5.api){ if (g !== SB5.sig){ SB5.sig = g; SB5.api.update(D); } else SB5.api.wake(); } return; }
   SB5.host = document.createElement("div"); SB5.host.className = "s5-host"; slot.appendChild(SB5.host);
   var fail = function(){ SB5.bad = true; SB5.api = null; var x = document.querySelector(".s5"); if (x) x.remove(); };
   sbLoad().then(function(M){
@@ -5008,9 +5021,8 @@ function sbAttach(){
     SB5.api = M.mount(SB5.host, D, { only: ["year", "reg", "gate", "state", "who"], onLost: fail, onOpen: function(go){ location.hash = go; }, band: true, nar: 1, col: 86,
       pad: function(s, w, h){ return w < 700 ? { x: 0, y: .24, w: .97, h: .74 } : { x: -.21, y: s.key === "gate" ? .12 : .24, w: .76, h: .76 }; },
       block: function(){ var t = document.querySelector(".s5-t"), a = SB5.host.getBoundingClientRect(); if (!t || a.width < 700) return []; var r = t.getBoundingClientRect(); return [[r.left - a.left, r.top - a.top, r.right - a.left, r.bottom - a.top]]; },
-      onScene: function(s){ var t = document.querySelector(".s5-t"); if (t) t.innerHTML = sbCap(s); Array.prototype.forEach.call(document.querySelectorAll(".s5-seg [data-s5]"), function(b){ b.setAttribute("aria-pressed", String(b.dataset.s5 === s.key)); b.hidden = false; }); } });
+      onScene: function(s){ var t = document.querySelector(".s5-t"); if (t) t.innerHTML = sbCap(s); sbSeg(); } });
     if (!SB5.api) return fail();
-    var has = SB5.api.scenes.map(function(s){ return s.key; }); Array.prototype.forEach.call(document.querySelectorAll(".s5-seg [data-s5]"), function(b){ if (has.indexOf(b.dataset.s5) < 0) b.remove(); });
     if (!SB5.api.key(SB5.k)) SB5.api.go(0);
   }).catch(fail);
 }
@@ -5146,7 +5158,7 @@ function enter5(){
   Array.prototype.forEach.call(m.querySelectorAll(".kpi b.num,.f5 b.num,.p5h b.num,.u5r b.num"), function(b){ var to = +b.textContent; if (!(to > 2) || String(to) !== b.textContent) return; var t0 = performance.now(), d = 520; (function f(n){ var q = Math.min(1, Math.max(0, (n - t0) / d)); b.textContent = q < 1 ? Math.round(to * (1 - Math.pow(1 - q, 3))) : to; if (q < 1) requestAnimationFrame(f); })(t0); setTimeout(function(){ b.textContent = to; }, d + 200); });
 }
 var _render50 = render;
-render = function(){ var r = _render50.apply(this, arguments); try { sbAttach(); enter5(); if (tip5) tip5.hidden = true; } catch(x){} return r; };
+render = function(){ var r = _render50.apply(this, arguments); try { sbLive(); sbAttach(); enter5(); if (tip5) tip5.hidden = true; } catch(x){} return r; };
 window.EH.render = render;
 document.addEventListener("pointerover", function(ev){
   if (ev.pointerType !== "mouse") return; var b = ev.target.closest && ev.target.closest(".dt[data-open]"); if (!b){ if (tip5) tip5.hidden = true; return; }

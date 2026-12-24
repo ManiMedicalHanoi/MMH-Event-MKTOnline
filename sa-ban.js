@@ -19,9 +19,10 @@
   /* ───────── HẠT: khách trước, việc sau (thứ tự cố định suốt mọi cảnh) ───────── */
   function beads(D){
     var B = [];
-    D.events.forEach(function(e, k){ for (var i = 0; i < e.reg; i++) B.push({ k: "c", e: k }); });
-    D.tasks.forEach(function(t){ B.push({ k: "t", e: t.e, t: t }); });
-    var s = 7; B.forEach(function(b){ s = (s * 16807) % 2147483647; b.s = s / 2147483647; });
+    D.events.forEach(function(e, k){ for (var i = 0; i < e.reg; i++) B.push({ k: "c", e: k, id: "c" + e.id + "/" + i }); });
+    D.tasks.forEach(function(t){ B.push({ k: "t", e: t.e, t: t, id: "t" + t.id }); });
+    /* số riêng của hạt tính từ mã của chính nó ⇒ thêm 1 khách thì các hạt khác không đổi chỗ */
+    B.forEach(function(b){ var h = 2166136261; for (var i = 0; i < b.id.length; i++) h = Math.imul(h ^ b.id.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; b.s = ((h >>> 0) % 2147483646 + 1) / 2147483647; });
     return B;
   }
   var ORD = { done: 0, todo: 1, prog: 2, wait: 3, block: 4, over: 5 };
@@ -217,18 +218,19 @@
     function up(buf, arr){ gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW); }
     function go(i, how){
       if (!SC.length) return; i = clamp(i, 0, SC.length - 1); if (i === st.i && how !== "force") return;
-      var s = SC[i], first = !st.A || st.A.length !== N * 3, A = new Float32Array(N * 3), CA = new Float32Array(N * 4), q = [0, 0, 0, 0], n;
+      var s = SC[i], old = st.old, still = how === "live", first = !old && (!st.A || st.A.length !== N * 3), A = new Float32Array(N * 3), CA = new Float32Array(N * 4), q = [0, 0, 0, 0], n;
       if (first){ var one = how === "seed"; for (n = 0; n < N; n++){ if (one){ A[n * 3] = 0; A[n * 3 + 1] = .5; A[n * 3 + 2] = 0; } else { A[n * 3] = s.pos[n * 3] * 1.02; A[n * 3 + 1] = s.pos[n * 3 + 1] + 14 + B[n].s * 16; A[n * 3 + 2] = s.pos[n * 3 + 2]; } for (var c = 0; c < 4; c++) CA[n * 4 + c] = s.col[n * 4 + c]; if (one) CA[n * 4 + 3] = n ? 0 : 1.6; else CA[n * 4 + 3] = 0; } }
+      else if (old) for (n = 0; n < N; n++){ var o = old[B[n].id]; if (!o) o = [s.pos[n * 3], s.pos[n * 3 + 1] + 12 + B[n].s * 8, s.pos[n * 3 + 2], s.col[n * 4], s.col[n * 4 + 1], s.col[n * 4 + 2], 0]; for (c = 0; c < 3; c++) A[n * 3 + c] = o[c]; for (c = 0; c < 4; c++) CA[n * 4 + c] = o[3 + c]; }
       else for (n = 0; n < N; n++){ at(n, q); A[n * 3] = q[0]; A[n * 3 + 1] = q[1]; A[n * 3 + 2] = q[2]; for (c = 0; c < 4; c++) CA[n * 4 + c] = st.CA[n * 4 + c] + (st.CB[n * 4 + c] - st.CA[n * 4 + c]) * q[3]; }
       var x0 = 1e9, x1 = -1e9; for (n = 0; n < N; n++){ var x = s.pos[n * 3]; if (x < x0) x0 = x; if (x > x1) x1 = x; }
       for (n = 0; n < N; n++){ st.S[n * 2] = B[n].s; st.S[n * 2 + 1] = SPREAD * (.6 * (s.pos[n * 3] - x0) / (x1 - x0 || 1) + .4 * B[n].s) + (how === "seed" ? .9 : 0); }
-      st.A = A; st.Bp = s.pos; st.CA = CA; st.CB = s.col; st.t = RM.matches || how === "cut" ? 99 : 0; st.i = i; st.sec = 0; st.hi = -1; tip.hidden = true;
+      st.A = A; st.Bp = s.pos; st.CA = CA; st.CB = s.col; st.t = RM.matches || how === "cut" ? 99 : 0; st.i = i; if (!still) st.sec = 0; st.hi = -1; st.old = null; st.still = still; tip.hidden = true; lay.classList.toggle("still", still);
       up(bufA, A); up(bufB, s.pos); up(bufCA, CA); up(bufCB, s.col); up(bufS, st.S);
       var rk = function(b){ return b[9] < 1 ? 2 : b[1] + b[4] / 2 < .3 ? 0 : 1; }, bx = s.box.slice().sort(function(a, b){ return rk(a) - rk(b); }); st.nb = bx.length; st.nl = bx.filter(function(b){ return !rk(b); }).length; st.no = bx.filter(function(b){ return rk(b) < 2; }).length; up(bufI, new Float32Array([].concat.apply([], bx)));
       lay.innerHTML = ""; st.lab = s.lab.map(function(l){ var d = document.createElement(l.go && opt.onOpen ? "a" : "div"); d.className = "sb-l " + l.c; d.innerHTML = l.h; if (l.go && opt.onOpen){ d.href = "#" + l.go; d.addEventListener("click", function(ev){ ev.preventDefault(); opt.onOpen(l.go); }); } lay.appendChild(d); return { d: d, l: l, w: 0, h: 0, on: false }; });
       st.meas = 0; cv.setAttribute("aria-label", (s.title || s.kick) + ". " + s.big + " " + s.unit + ". " + s.text);
-      if (size() && (!st.cam || how === "cut" || RM.matches)) st.cam = want(0); st.usr.x = st.usr.y = st.usr.p = 0;
-      if (opt.onScene) opt.onScene(s, i, SC.length); wake();
+      if (size() && (!st.cam || how === "cut" || RM.matches)) st.cam = want(0); if (!still) st.usr.x = st.usr.y = st.usr.p = 0;
+      if (opt.onScene) opt.onScene(s, i, SC.length, still); wake();
     }
     /* máy quay mong muốn của cảnh, tự lùi cho vừa khung */
     function want(sec){
@@ -250,7 +252,7 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); gl.viewport(0, 0, mw, mh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(pS.p); gl.uniformMatrix4fv(pS.u.V, false, M.V); gl.uniformMatrix4fv(pS.u.P, false, M.P); gl.uniform1f(pS.u.T, st.t); gl.uniform1f(pS.u.D, DUR); gl.uniform3fv(pS.u.W, LIGHT); gl.uniform2fv(pS.u.F, F); gl.bindVertexArray(vS); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.blendEquation(gl.FUNC_ADD); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-      var g = clamp((st.t - .15) / .9, 0, 1); g = 1 - Math.pow(1 - g, 3);
+      var g = st.still ? 1 : clamp((st.t - .15) / .9, 0, 1); g = 1 - Math.pow(1 - g, 3);
       function boxes(from, n){ if (!n) return; gl.useProgram(pC.p); gl.uniformMatrix4fv(pC.u.V, false, M.V); gl.uniformMatrix4fv(pC.u.P, false, M.P); gl.uniform1f(pC.u.G, g); gl.uniform3fv(pC.u.W, LIGHT); gl.uniform3fv(pC.u.bg, BG); gl.uniform2fv(pC.u.F, F); gl.bindVertexArray(vC); gl.bindBuffer(gl.ARRAY_BUFFER, bufI); [[2, 3, 0], [3, 3, 12], [4, 4, 24]].forEach(function(a){ gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, 40, from * 40 + a[2]); }); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, n); }
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); boxes(0, st.nl);
       gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.useProgram(pF.p); gl.uniform1i(pF.u.M, 0); gl.uniform2f(pF.u.C, .5 - c.ox * .5, .42 - c.oy * .5); gl.uniform1f(pF.u.asp, st.w / st.h); gl.uniform1f(pF.u.vg, opt.band && st.w < 700 ? 0 : 1); gl.bindVertexArray(vF); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
@@ -262,7 +264,7 @@
     /* nhãn: ưu tiên cao xếp trước, đè nhau thì ẩn nhãn ưu tiên thấp (rê chuột / bấm hạt vẫn xem được) */
     function labels(){
       if (!st.lab) return; if (!st.meas){ st.lab.forEach(function(l){ l.w = l.d.offsetWidth; l.h = l.d.offsetHeight; }); st.meas = 1; }
-      var show = st.t > 1.1, lift = SC[st.i].lift || 4, taken = [], block = opt.block ? opt.block() : [];
+      var show = st.still || st.t > 1.1, lift = SC[st.i].lift || 4, taken = [], block = opt.block ? opt.block() : [];
       st.lab.slice().sort(function(a, b){ return b.l.pr - a.l.pr; }).forEach(function(l){ var q = proj(l.l.p), now = /now/.test(l.l.c), x = q[0] - l.w / 2, y = now ? q[1] : q[1] - l.h, r, hit, tries = 0;
         do { r = [x - 3, y - 2, x + l.w + 3, y + l.h + 2]; hit = taken.concat(block).filter(function(t){ return r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]; })[0]; if (hit && !now && tries < lift - 1) y = hit[1] - l.h - 3; } while (hit && !now && ++tries < lift);
         var vis = show && !hit && r[0] > 0 && r[2] < st.w && r[1] > (opt.top || 0) && r[3] < st.h; if (vis) taken.push(r);
@@ -296,7 +298,9 @@
     var onVis = function(){ if (!document.hidden) wake(); }; document.addEventListener("visibilitychange", onVis);
     var out = {
       go: go, key: function(k, how){ for (var i = 0; i < SC.length; i++) if (SC[i].key === k){ go(i, how); return true; } return false; }, get i(){ return st.i; }, get scenes(){ return SC; }, get beads(){ return N; }, step: step, wake: wake, st: st,
-      update: function(data){ var k = SC[st.i] && SC[st.i].key, same = N; load(data); if (N !== same) st.A = null; if (!k || !this.key(k, "force")) go(0, "force"); },
+      /* số liệu mới: hạt cũ giữ chỗ đang đứng (nhận theo mã), chỉ hạt đổi mới bay, hạt mới rơi từ trên xuống; giữ nguyên góc đang xem */
+      update: function(data){ var k = SC[st.i] && SC[st.i].key, old = null, q = [0, 0, 0, 0], n, c, o; if (st.A && st.i >= 0){ old = {}; for (n = 0; n < N; n++){ at(n, q); o = [q[0], q[1], q[2]]; for (c = 0; c < 4; c++) o.push(st.CA[n * 4 + c] + (st.CB[n * 4 + c] - st.CA[n * 4 + c]) * q[3]); old[B[n].id] = o; } }
+        load(data); st.old = old; if (!k || !this.key(k, "live")) go(0, "live"); },
       destroy: function(){ st.dead = true; cancelAnimationFrame(st.raf); if (ro) ro.disconnect(); if (io) io.disconnect(); document.removeEventListener("visibilitychange", onVis); var x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); host.innerHTML = ""; }
     };
     load(D); return out;
@@ -311,18 +315,21 @@
       '<footer class="sb3-f"><button type="button" class="sb3-b" data-k="prev" aria-label="Cảnh trước"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><nav class="sb3-n" aria-label="Các cảnh"></nav><button type="button" class="sb3-b" data-k="next" aria-label="Cảnh sau"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>' +
       '<span class="sb3-sp"></span><button type="button" class="sb3-t" data-k="auto" aria-pressed="false">Tự chạy<kbd>A</kbd></button><button type="button" class="sb3-t" data-k="src" aria-pressed="false">Nguồn số<kbd>D</kbd></button><button type="button" class="sb3-t sb3-fs" data-k="full">Toàn màn hình<kbd>F</kbd></button></footer><button type="button" class="sb3-x" data-k="close" aria-label="Đóng trình chiếu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     document.body.appendChild(el); document.documentElement.classList.add("sb3-on");
-    var $ = function(q){ return el.querySelector(q); }, hd = $(".sb3-h"), rt = $(".sb3-r"), nav = $(".sb3-n"), src = $(".sb3-src"), auto = false, aT = 0, aR = 0, back = document.activeElement, sc = null;
+    var $ = function(q){ return el.querySelector(q); }, hd = $(".sb3-h"), rt = $(".sb3-r"), nav = $(".sb3-n"), src = $(".sb3-src"), auto = false, aT = 0, aR = 0, back = document.activeElement, sc = null, note = "";
     var api = mount($(".sb3-st"), D, { live: true, drift: true, pan: true, manual: o.manual, keep: o.manual, far: 120, onOpen: null,
       pad: function(s, w, h){ var m = w < 760; if (h <= 460 && w > h) return s.cam.right ? { x: -.08, y: .16, w: .32, h: .56 } : { x: -.28, y: .1, w: .68, h: .66 }; return m && s.cam.right && s.todo && s.todo.length && h > w ? { x: 0, y: -.3, w: .92, h: .3 } : m ? { x: 0, y: h > w ? .12 : .16, w: .96, h: h > w ? .66 : .62 } : s.cam.right ? { x: s.todo && s.todo.length ? .3 : 0, y: .1, w: s.todo && s.todo.length ? .62 : .9, h: .66 } : { x: 0, y: .2, w: .93, h: .66 }; },
       block: function(){ var a = [], r = hd.getBoundingClientRect(); a.push([r.left, 0, r.right, r.bottom + 4]); a.push([0, el.clientHeight - 64, el.clientWidth, el.clientHeight]); return a; },
       onTap: function(x){ if (x < .3) go(-1); else go(1); }, onLost: function(){ close(); if (o.onFail) o.onFail(); },
-      onScene: function(s, i, n){ sc = s;
-        hd.innerHTML = '<p class="k">' + esc(s.kick) + "</p>" + (s.big ? '<p class="g' + (s.crit ? " crit" : "") + '"><b>' + esc(s.big) + "</b><span>" + esc(s.unit) + "</span></p>" : '<p class="g"><strong>' + esc(s.unit) + "</strong></p>") + '<p class="x">' + esc(s.text) + "</p>";
+      onScene: function(s, i, n, still){ sc = s; if (still) navs(); else note = "";
+        hd.innerHTML = '<p class="k">' + esc(s.kick) + '<span class="at" aria-live="off"></span></p>' + (s.big ? '<p class="g' + (s.crit ? " crit" : "") + '"><b>' + esc(s.big) + "</b><span>" + esc(s.unit) + "</span></p>" : '<p class="g"><strong>' + esc(s.unit) + "</strong></p>") + '<p class="x">' + esc(s.text) + "</p>";
         rt.innerHTML = s.todo && s.todo.length ? "<h3>Cần chốt trong buổi họp</h3><ol>" + s.todo.map(function(t){ return "<li><b>" + esc(t.n) + "</b><span>" + esc(t.t) + "</span>" + (t.o ? "<small>Owner " + esc(t.o) + "</small>" : "") + "</li>"; }).join("") + "</ol>" : ""; rt.hidden = !rt.innerHTML;
         [].forEach.call(nav.children, function(b, k){ b.setAttribute("aria-current", k === i ? "step" : "false"); b.classList.toggle("was", k < i); }); var on = nav.children[i]; if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - 60;
-        $('[data-k="prev"]').disabled = i === 0; $('[data-k="next"]').disabled = i === n - 1; facts(); aT = 0; hd.classList.remove("in"); void hd.offsetWidth; hd.classList.add("in"); rt.classList.remove("in"); void rt.offsetWidth; rt.classList.add("in"); } });
+        $('[data-k="prev"]').disabled = i === 0; $('[data-k="next"]').disabled = i === n - 1; facts(); stamp(); if (still) return; aT = 0; hd.classList.remove("in"); void hd.offsetWidth; hd.classList.add("in"); rt.classList.remove("in"); void rt.offsetWidth; rt.classList.add("in"); } });
     if (!api){ el.remove(); document.documentElement.classList.remove("sb3-on"); if (o.onFail) o.onFail(); return null; }
-    nav.innerHTML = api.scenes.map(function(s, i){ return '<button type="button" data-i="' + i + '"><i></i><span>' + esc(s.kick) + "</span></button>"; }).join("");
+    navs();
+    function navs(){ nav.innerHTML = api.scenes.map(function(s, i){ return '<button type="button" data-i="' + i + '"><i></i><span>' + esc(s.kick) + "</span></button>"; }).join(""); }
+    /* giờ của số liệu, và vừa đổi những gì */
+    function stamp(){ var x = hd.querySelector(".at"); if (x){ x.textContent = (note ? "Vừa cập nhật " : "Số liệu lúc ") + String(D.at).split(" ")[0] + (note ? ": " + note : ""); x.classList.toggle("new", !!note); } }
     function facts(){ src.innerHTML = "<h3>Nguồn của các con số</h3><p>Dữ liệu của app lúc " + esc(D.at) + ". Hạt trên hình: " + nf(api ? api.scenes.nCust : 0) + " khách, " + nf(api ? api.scenes.nTask : 0) + " việc.</p><dl>" + sc.facts.map(function(f){ return "<div><dt>" + esc(f[0]) + "<b>" + esc(f[1]) + "</b></dt><dd>" + esc(f[2]) + "</dd></div>"; }).join("") + "</dl>"; }
     function go(d){ var i = api.i + d; if (i >= 0 && i < api.scenes.length) api.go(i); }
     function setAuto(v){ auto = v; aT = 0; $('[data-k="auto"]').setAttribute("aria-pressed", String(v)); el.classList.toggle("auto", v); clearInterval(aR); if (v){ if (api.i === api.scenes.length - 1) api.go(0); aR = setInterval(function(){ if (document.hidden) return; aT += .1; var b = nav.children[api.i]; if (b) b.style.setProperty("--p", Math.min(1, aT / AUTO)); if (aT >= AUTO){ if (api.i < api.scenes.length - 1) api.go(api.i + 1); else setAuto(false); } }, 100); } }
@@ -336,7 +343,7 @@
       if (used){ ev.preventDefault(); ev.stopPropagation(); } }
     el.addEventListener("click", function(ev){ var b = ev.target.closest("[data-k],[data-i]"); if (!b) return; if (b.dataset.i != null) api.go(+b.dataset.i); else act(b.dataset.k); if (b.isConnected && ev.detail) b.blur(); });
     document.addEventListener("keydown", key, true);
-    cur = { close: close, api: api, el: el, auto: setAuto };
+    cur = { close: close, api: api, el: el, auto: setAuto, update: function(data, what){ D = data; if (what){ note = what; api.update(data); } else { stamp(); facts(); } } };
     el.focus({ preventScroll: true }); var i0 = clamp((o.scene || 1) - 1, 0, api.scenes.length - 1); api.go(i0, i0 ? "cut" : "seed");
     return cur;
   }
