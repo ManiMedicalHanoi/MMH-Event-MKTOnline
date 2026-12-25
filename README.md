@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.1).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.2).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,14 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v6.2 (25/12/2026) — DỰNG BỐ TRÍ: bản vẽ mặt bằng tự dựng** (người dùng: sự kiện chưa có file mặt bằng thì "cần dựng một cái file mẫu đầy đủ các hạng mục, có thể tích vào là không có"; "chọn cái layout xong rồi kéo thả, kéo thả xong lại được chọn, tự xây dựng layout luôn"; "giống một bản thiết kế, kiểu chạy CAD, tùy chỉnh được").
+  - **Mở**: nút Dựng bố trí ở cụm công cụ của khung 3D màn đầu (`hmBv`), hoặc trang sự kiện ▸ Phòng ▸ Địa điểm. Chỉ người phụ trách sự kiện và quản lý; sự kiện trực tuyến không có. `bvMo(id)` ⇒ `ban-ve.js ▸ mo({...})`, chỉ tải khi mở.
+  - **Bản mẫu đủ hạng mục** (`bo-tri.js ▸ mau, MAU`): Hội thảo, Lớp học, Chữ U, Workshop, Phòng trống; triển lãm 3 × 3, 6 × 3, 6 × 6, 9 × 3 m. Số chỗ theo mục tiêu khách. Sự kiện thật chưa có bố trí thì phòng 3D cũng dùng bản mẫu này (`p.day`, `themDay`) và danh sách hạng mục hiện đủ, mục chưa có thông tin vẽ trong suốt (`DAY62`).
+  - **Bản vẽ** (SVG, không cần 3D): lưới 0,5 và 1 m, thước theo mét tính từ góc phòng, đường kích thước phòng và sảnh; kéo vật có bắt mép và tâm (giữ Alt để kéo tự do), hiện khoảng cách tới tường gần nhất; tay nắm đổi rộng, sâu, xoay (bước 15 độ); nhân đôi, bỏ, hoàn tác, làm lại; kéo biểu tượng từ danh sách vào; sửa bằng số. Phím: mũi tên 0,1 m (Shift 0,5), R xoay, Ctrl + D, Delete, Ctrl + Z / Y / S, Esc. Dời sân khấu hoặc gian hàng thì vật trên đó đi cùng (`kem`).
+  - **Kiểm tra bản vẽ** (`soat`): vật chồng nhau, ra ngoài mặt bằng, chắn cửa, thiếu chỗ so với mục tiêu. **Phòng 3D** cập nhật theo sau mỗi thao tác, xem lớn thì kéo thả ngay trong 3D. **Tải ảnh**: PNG nền trắng, có khung tên và thước tỷ lệ để gửi địa điểm.
+  - **Lưu**: vẫn là 1 liên kết `?bt=<mã>` gắn vào sự kiện (link.add), không thêm lệnh máy chủ. Mã `{ v:1, ca:[{ n, dv, mau, vo, vat, ghe }] }`; `vo` / `du` = bố trí ghi đủ vật, không tự bổ sung. Bản nháp giữ trên máy (`eh_bv_<id>`). Hạng mục không đặt vật nào mà còn việc chưa xong ⇒ hỏi, đồng ý thì chuyển các việc đó thành Bỏ qua (`task.bulk`).
+  - Thêm loại vật mới: khai ở `DM` + `HINH` (ban-ve.js) và `lay("<loại>")` (phong.js). Hộp "Chỉnh bố trí" cũ trong phong.js đã bỏ.
+  - Kiểm thử: `NODE_PATH=$(npm root -g) node tools/test-ban-ve.cjs [mau,keo,tich,luu,dt,ba,gian]`.
 - **v6.1 (25/12/2026) — mở app là khung 3D phủ kín màn hình** (người dùng: "mở ra thấy full màn hình dựng 3D real, sắc nét… click and view để show, chuyển view các event, calendar nho nhỏ bấm vào lại phóng to, hiển thị % completed từng event"; "giữ lưu đồ", "biểu tượng hình khối tiến độ khó hình dung, sửa lại luôn"). CSS `v61-css`, mã giữa `/* ═════ v6.1` và `/* hết v6.1 */` (`HM`, `hm*`), hình ở `phong.js` + `vat3d.js`.
   - **Khung mở app `.hm`** (chỉ ở Tổng quan, một khung vẽ dùng lại suốt phiên): sự kiện gần nhất, D−n, % hoàn thành, nút Rà soát · Mở trang sự kiện, góc nhìn (Toàn cảnh · Hội trường · Sảnh đón khách; triển lãm: Gian hàng MANI · Toàn khu), **lưu đồ 7 phần** (`hmLuuDo`), hàng thẻ sự kiện kèm %, lịch nhỏ bấm phóng to (tháng / cả năm). Chạm vật trong phòng ⇒ hồ sơ của vật. Phím ← → đổi sự kiện, Esc đóng.
   - **% hoàn thành dùng MỘT cách tính ở mọi nơi**: `read6(P)` ⇒ `{n, m, pc}` (số mục đã xong / tổng số mục của các phần đã tới kỳ). Không tính riêng ở màn nào khác.
@@ -150,7 +158,7 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - Ba nguồn, ưu tiên từ trên xuống: ① **bố trí đã lưu** của sự kiện · ② **file kế hoạch** máy chủ đang gửi (loại sự kiện, số khách, dòng TRƯNG BÀY = bàn từng đơn vị, checklist standee, mã / cỡ gian hàng) + bảng làm việc với khách sạn `plan[id].layout = [{group, item, val, status}]` (kiểu xếp, số chỗ, LED, sân khấu, backdrop, bàn chủ tọa, check-in; "Sáng: … / Chiều: …" ⇒ 2 buổi, có nút chuyển) · ③ mặc định theo loại sự kiện.
     Mục **Bố trí** ở hồ sơ Địa điểm ghi rõ nguồn; con số không có trong file ghi "(tạm tính)". Phòng ít chỗ hơn khách ⇒ có dòng cảnh báo. Tệp tên có layout / sơ đồ / mặt bằng / bản vẽ hiện ở Địa điểm để đối chiếu.
     **Máy chủ CHƯA gửi `plan[id].layout`** (tab checklist khách sạn nằm trong file kế hoạch); app đã đọc sẵn trường này, máy chủ bổ sung là phòng đổi theo.
-  - **Chỉnh bố trí** (người phụ trách sự kiện, quản lý): Địa điểm ▸ Chỉnh bố trí ⇒ nhìn từ trên xuống, kéo hạng mục (bám 0,1 m; phím mũi tên), xoay 90 độ, đổi kiểu xếp / số chỗ / kích thước phòng, sân khấu, LED, backdrop. Lưu = 1 liên kết `…?bt=<mã>#ev-<id>` đính vào sự kiện qua lệnh sẵn có `link.add` (bản cũ xoá bằng `file.delete`) ⇒ người khác thấy sau tối đa 2 phút. Mở `?bt=<mã>#ev-<id>` = xem trước, chưa lưu.
+  - **Chỉnh bố trí**: từ v6.2 dùng màn Dựng bố trí (mục trên). Lưu = 1 liên kết `…?bt=<mã>#ev-<id>` đính vào sự kiện qua lệnh sẵn có `link.add` (bản cũ xoá bằng `file.delete`) ⇒ người khác thấy sau tối đa 2 phút. Mở `?bt=<mã>#ev-<id>` = xem trước, chưa lưu.
   - Kho công khai: KHÔNG ghi bản vẽ, toạ độ, tên khách sạn hay số liệu bố trí thật vào đây; bố trí trong `demo.js` và test là hư cấu.
   - Thử: `NODE_PATH=$(npm root -g) node tools/test-bo-tri.cjs [doc,xep,app,sua,song,rong]`.
 - **v5.3 (25/12/2026), backdrop / standee / poster / màn LED trong phòng 3D là tệp thiết kế thật** (người dùng: "mấy cái backdrop nữa, có lấy ảnh real từ các backdrop được không"). Không đổi backend, không thêm lệnh.

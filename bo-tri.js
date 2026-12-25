@@ -110,23 +110,50 @@ function boSung(c) {
   if (h) {
     const w = h.w / 2, d = h.d / 2, s = Math.min(h.w, h.d) < 3.6, tw = clamp(h.w * .42, 1.2, 2.2); if (!co("bd")) them("bd", doi(h, 0, -d + .1), { w: h.w - .16, h: 2.35, y: .1, gh: 1 }); if (!co("led")) them("led", doi(h, h.mo === "l" ? w - .12 : -w + .12, -d * .25, h.mo === "l" ? -1 : 1), { w: s ? 1 : 1.5, h: s ? .56 : .84, y: 1.15, gh: 1 });
     if (!co("ci")) them("ci", doi(h, -w + tw / 2 + .12, d - .42), { w: tw, y: .1, gh: 1 }); if (!co("bcv")) them("bcv", doi(h, w * .38, d * .1), { y: .1 }); if (!co("qua")) them("qua", doi(h, w - .75, -d + .55), { y: .1, w: 1.2 });
-    if (!co("sd")) them("sd", doi(h, w + .7, d - .1), {}); if (!co("sd") || c.do.filter(o => o.t === "sd").length < 2) them("sd", doi(h, -w - .7, d - .1), {}); if (!co("fl")) them("fl", doi(h, w - .5, d + .45), {}); if (!co("qr")) them("qr", doi(h, -w - .25, d + .75), {}); if (!co("po")) them("po", doi(h, w + 2.1, d + .3), {}); if (!co("tea")) them("tea", doi(h, w + 3.2, d + 2.4, -1), {});
+    if (!co("sd")) them("sd", doi(h, w + .7, d - .1), {}); if (!co("sd") || c.do.filter(o => o.t === "sd").length < 2) them("sd", doi(h, -w - .7, d - .1), {}); if (!co("fl")) them("fl", doi(h, w - .5, d + .45), {}); if (!co("qr")) them("qr", doi(h, -w - .25, d + .75), {}); if (!co("po")) them("po", doi(h, w + 2.1, d + .3), {}); if (!co("tea")) { const s = c.san[0], p = doi(h, w + 3.2, d + 2.4, -1); them("tea", c.san.length === 1 && !c.map ? [clamp(p[0], s[0] - s[2] / 2 + .5, s[0] + s[2] / 2 - .5), clamp(p[1], s[1] - s[3] / 2 + 1.6, s[1] + s[3] / 2 - 1.6), p[2]] : p, {}); }
     return;
   }
   const bd = g("bd"), ci = c.do.filter(o => o.t === "ci"), tb = c.do.filter(o => o.t === "tb"), mn = tb.find(o => o.who === "MANI") || tb[0], sn = c.san.find(s => s[4] === "sanh") || c.san[0], led = g("led");
-  if (!co("sd")) { const L = [], n = clamp(c.sd || 2, 1, 6); if (bd) [-1, 1].forEach(q => L.push(doi(bd, q * (bd.w / 2 + .62), .35))); c.cua.forEach(q => { const o = { x: q[0], z: q[1], r: q[2] }; L.push(doi(o, -q[3] / 2 - .75, .4), doi(o, q[3] / 2 + .75, .4)); }); if (led) [-1, 1].forEach(q => L.push(doi(led, q * (led.w / 2 + 1.5), 2.6))); const vuong = p => c.do.some(o => { if (o.t !== "led") return 0; const t = -o.r * Q, x = p[0] - o.x, z = p[1] - o.z; return Math.abs(x * Math.cos(t) + z * Math.sin(t)) < o.w / 2 + 1.35 && Math.abs(-x * Math.sin(t) + z * Math.cos(t)) < 1.2; });   /* không đứng trước loa và màn hình */
+  if (!co("sd")) { const L = [], n = clamp(c.sd || 2, 1, 6); if (bd) [-1, 1].forEach(q => L.push(doi(bd, q * (bd.w / 2 + .62), .35))); c.cua.forEach(q => { const o = { x: q[0], z: q[1], r: q[2] }; L.push(doi(o, -q[3] / 2 - .75, .4), doi(o, q[3] / 2 + .75, .4)); }); if (led) [-1, 1].forEach(q => L.push(doi(led, q * (led.w / 2 + 1.5), 2.6))); const vuong = p => c.do.some(o => { if (/^(ct|kt|mq|cd|them)$/.test(o.t)) return Math.hypot(p[0] - o.x, p[1] - o.z) < 1.55; if (o.t !== "led") return 0; const t = -o.r * Q, x = p[0] - o.x, z = p[1] - o.z; return Math.abs(x * Math.cos(t) + z * Math.sin(t)) < o.w / 2 + 1.35 && Math.abs(-x * Math.sin(t) + z * Math.cos(t)) < 1.2; });   /* không đứng trước loa và màn hình */
     L.filter(p => !vuong(p)).slice(0, n).forEach(p => them("sd", p)); }
   if (!co("qr")) them("qr", ci[0] ? doi(ci[0], -2.1, .1) : [sn[0], sn[1], 0]); if (!co("qua")) { const l = ci[ci.length - 1]; them("qua", l ? doi(l, 1.75, 0) : [sn[0] + 1, sn[1], 0], { w: 1.2 }); }
   if (!co("fl")) them("fl", mn ? doi(mn, -1.42, 0) : [sn[0] - 1, sn[1], 0]); if (!co("po")) them("po", [sn[0] - sn[2] / 2 + 1, sn[1] + sn[3] / 2 - .9, 0]);
 }
 
+/* ───────── v6.2: BẢN VẼ TỰ DỰNG (ban-ve.js). vo = kích thước phòng và sảnh; mọi hạng mục ghi rõ vị trí nên không tự bổ sung gì thêm (du = 1).
+   Lưu gọn: { v:1, ca:[{ n, dv, vo:{W,D,LW,LD,cz} hoặc {W,D,gian:1}, vat:[[loại,x,z,góc,{…}]], ghe:[[kiểu,số chỗ,x,z,góc,{…}]] }] } ───────── */
+export function dungVo(v) {
+  const { W, D, LW = 0, LD = 0 } = v, X = W / 2, Z = D / 2; if (v.gian) return { san: [[0, 0, W, D, "sanh"]], tuong: [], cua: [], nen: [] };
+  const zc = clamp(v.cz == null ? Z - 1.9 : v.cz, -Z + .9, Z - .9), san = [[0, 0, W, D, "phong"]], nen = []; if (LW) { san.push([X + LW / 2 + .02, -Z + LD / 2, LW, LD, "sanh"]); nen.push(["Sảnh đón khách", X + LW / 2, -Z + LD - 2.9, .5]); }
+  return { san, tuong: [[-X, -Z, X, -Z], [-X, -Z, -X, Z], [-X, Z, X, Z], [X, -Z, X, zc - .8], [X, zc + .8, X, Z]], cua: [[X, zc, 1, 1.6]], nen };
+}
+function moVo(c) {
+  if (!c.vo) return c; const { vat = [], ghe = [], vo, ...m } = c, o = { ...m, vo, ...dungVo(vo), du: 1, dv: c.dv || 1, do: vat, ghe: ghe.map(g => ({ ...(g[5] || {}), k: g[0], n: g[1], x: g[2], z: g[3], r: g[4] || 0 })), khung: null };
+  if (vo.gian) { const h = vat.find(q => q[0] === "gh"), z = h && !(h[3] % 4) ? h[2] + h[4].d / 2 + 1.5 : -vo.D / 2 + .6; o.dung = { v: [[-vo.W / 2 + .6, Math.min(z, vo.D / 2 - 1.4), vo.W / 2 - .6, vo.D / 2 - .5]] }; } return o;
+}
+/* phương án đang hiện (kết quả của boTri) ⇒ dạng lưu của bản vẽ. Phòng chữ nhật thì giữ kích thước để sửa được; mặt bằng theo bản vẽ riêng thì giữ nguyên tường */
+export function rutGon(c) {
+  const P = c.san.filter(s => s[4] === "phong"), S = c.san.filter(s => s[4] === "sanh"), vat = c.do.map(({ t, x, z, r, id, ...m }) => [t, r2(x), r2(z), r2(r || 0), m]), ghe = c.ghe.map(({ k, n, x, z, r, id, ...m }) => [k, n, r2(x), r2(z), r2(r || 0), m]), o = { n: c.n || "", dv: c.dv || 1, ...(c.mau ? { mau: c.mau } : {}) };
+  let vo = c.vo || null; if (!vo && !c.map && !c.khung) { if (!P.length && S.length === 1 && c.san.length === 1 && !c.tuong.length) vo = { W: r2(S[0][2]), D: r2(S[0][3]), gian: 1 }; else if (P.length === 1 && !P[0][0] && !P[0][1] && S.length < 2 && c.tuong.length === 5 && c.cua.length === 1) vo = { W: r2(P[0][2]), D: r2(P[0][3]), LW: S[0] ? r2(S[0][2]) : 0, LD: S[0] ? r2(S[0][3]) : 0, cz: r2(c.cua[0][1]) }; }
+  if (vo) return { ...o, vo: { ...vo }, vat, ghe }; const { san, tuong, cua, nen, khung, map, dung, yaw, pitch, h } = c; return JSON.parse(JSON.stringify({ ...o, du: 1, san, tuong, cua, nen, khung, map, dung, yaw, pitch, h, do: vat, ghe: c.ghe.map(({ id, ...g }) => g) }));
+}
+/* bản mẫu đủ mọi hạng mục thường có của một sự kiện MMH: dùng khi sự kiện chưa có file mặt bằng */
+export const MAU = { rap: ["Hội thảo", "Hàng ghế, 60 chỗ", 60], lop: ["Lớp học", "Bàn dài, 36 chỗ", 36], u: ["Chữ U", "24 chỗ", 24], nhom: ["Workshop", "Bàn nhóm 6 người, 24 chỗ", 24], gh: ["Triển lãm", "Gian hàng 6 × 3 m", 24], trong: ["Phòng trống", "Tự đặt từng hạng mục", 0] };
+const DAY = { ct: 1, ban: [["MANI", 1], ["Đại lý", 2]] };
+function themDay(c) { const p = c.san.find(s => s[4] === "phong"), q = c.cua[0], n = (t, x, z, r) => c.do.push({ t, x: r2(x), z: r2(z), r }); if (!p) return; const W = p[2] / 2, D = p[3] / 2; n("kt", p[0] - W + 1.25, p[1] + D - 1.05, 2); n("mq", p[0] - W + .75, p[1] + D - 3.1, 2); if (q && c.san.some(s => s[4] === "sanh")) n("cd", q[0] + .95, q[1] + 1.35, 1); }
+export function mau(key, cho, f = {}) {
+  if (key === "trong") return { n: "", dv: 1, vo: { W: 12, D: 10, LW: 7.6, LD: 10, cz: 3.1 }, vat: [], ghe: [] };
+  const n = cho || MAU[key][2], fair = key === "gh", c = tuXep(fair ? "trienlam" : "hoithao", fair ? { ...f, cho: n } : { ...DAY, ...f, k: key, cho: n, ct: key === "u" ? 0 : 1 }, { target: n }); c.do = c.do.map(o => ({ t: o[0], x: o[1], z: o[2], r: o[3] || 0, ...(o[4] || {}) })); themDay(c); boSung(c); return rutGon(c);
+}
+
 /* ───────── ghép: bố trí đã lưu / file kế hoạch / mặc định ⇒ danh sách phương án (mỗi buổi một phương án) ───────── */
 export function boTri(p) {
   const L = p.luu, plan = docKeHoach(p); let ca, src = Object.keys(plan.co).length ? "kh" : "md", F = plan.F;
-  if (L && L.ca) { ca = JSON.parse(JSON.stringify(L.ca)); src = "luu"; } else { if (L && L.f) { F = L.f.map((f, i) => ({ ...(F[i] || F[0]), ...f })); src = "luu"; } ca = F.map(f => tuXep(p.kind, f, p)); }
+  const day = !L && p.day && src === "md" && p.kind !== "trienlam"; if (day) F = F.map(f => ({ ...DAY, ...f }));
+  if (L && L.ca) { ca = JSON.parse(JSON.stringify(L.ca)).map(moVo); src = "luu"; } else { if (L && L.f) { F = L.f.map((f, i) => ({ ...(F[i] || F[0]), ...f })); src = "luu"; } ca = F.map(f => tuXep(p.kind, f, p)); }
   ca.forEach((c, i) => {
     c.sd = c.sd || F[0].sd; c.cua = c.cua || []; c.tuong = c.tuong || []; c.nen = c.nen || []; c.do = (c.do || []).map(o => ({ t: o[0], x: o[1], z: o[2], r: o[3] || 0, ...(o[4] || {}) })); const ma = () => c.do.forEach((o, j) => { o.id = o.t + c.do.slice(0, j).filter(q => q.t === o.t).length; }), mv = (L && L.mv && L.mv[i]) || {}, dat = l => l.forEach(o => { const v = mv[o.id]; if (v) { o.x = v[0]; o.z = v[1]; if (v[2] != null) o.r = v[2]; } });
-    const h0 = c.do.find(o => o.t === "gh"), p0 = h0 && [h0.x, h0.z]; ma(); dat(c.do); if (h0 && c.dung) { const x = h0.x - p0[0], z = h0.z - p0[1]; c.dung = { ...c.dung, v: c.dung.v.map(q => [q[0] + x, q[1] + z, q[2] + x, q[3] + z]) }; } boSung(c); ma(); c.ghe = (c.ghe || []).map((g, j) => ({ ...g, id: "g" + j }));
+    const h0 = c.do.find(o => o.t === "gh"), p0 = h0 && [h0.x, h0.z]; ma(); dat(c.do); if (h0 && c.dung) { const x = h0.x - p0[0], z = h0.z - p0[1]; c.dung = { ...c.dung, v: c.dung.v.map(q => [q[0] + x, q[1] + z, q[2] + x, q[3] + z]) }; } if (day) themDay(c); if (!c.du) boSung(c); ma(); c.ghe = (c.ghe || []).map((g, j) => ({ ...g, id: "g" + j }));
     dat(c.do); dat(c.ghe);
   });
   return { ca, src, co: plan.co, F };
