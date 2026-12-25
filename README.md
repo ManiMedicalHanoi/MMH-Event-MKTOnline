@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.2).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.2.1).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -116,7 +116,8 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Kiểm tra bản vẽ** (`soat`): vật chồng nhau, ra ngoài mặt bằng, chắn cửa, thiếu chỗ so với mục tiêu. **Phòng 3D** cập nhật theo sau mỗi thao tác, xem lớn thì kéo thả ngay trong 3D. **Tải ảnh**: PNG nền trắng, có khung tên và thước tỷ lệ để gửi địa điểm.
   - **Lưu**: vẫn là 1 liên kết `?bt=<mã>` gắn vào sự kiện (link.add), không thêm lệnh máy chủ. Mã `{ v:1, ca:[{ n, dv, mau, vo, vat, ghe }] }`; `vo` / `du` = bố trí ghi đủ vật, không tự bổ sung. Bản nháp giữ trên máy (`eh_bv_<id>`). Hạng mục không đặt vật nào mà còn việc chưa xong ⇒ hỏi, đồng ý thì chuyển các việc đó thành Bỏ qua (`task.bulk`).
   - Thêm loại vật mới: khai ở `DM` + `HINH` (ban-ve.js) và `lay("<loại>")` (phong.js). Hộp "Chỉnh bố trí" cũ trong phong.js đã bỏ.
-  - Kiểm thử: `NODE_PATH=$(npm root -g) node tools/test-ban-ve.cjs [mau,keo,tich,luu,dt,ba,gian]`.
+  - Kiểm thử: `NODE_PATH=$(npm root -g) node tools/test-ban-ve.cjs [mau,keo,tich,luu,dt,ba,gian,dong]`.
+  - **v6.2.1**: đóng khung 3D hoặc đổi sự kiện đúng lúc máy đang chuẩn bị vật liệu từng báo lỗi và làm phòng 3D không lên mức nét nhất cho tới khi tải lại trang (`compileAsync` của three chờ mãi khi vật liệu đã bị gỡ) ⇒ `chuanBi()` trong phong.js. Không dùng `compileAsync`.
 - **v6.1 (25/12/2026) — mở app là khung 3D phủ kín màn hình** (người dùng: "mở ra thấy full màn hình dựng 3D real, sắc nét… click and view để show, chuyển view các event, calendar nho nhỏ bấm vào lại phóng to, hiển thị % completed từng event"; "giữ lưu đồ", "biểu tượng hình khối tiến độ khó hình dung, sửa lại luôn"). CSS `v61-css`, mã giữa `/* ═════ v6.1` và `/* hết v6.1 */` (`HM`, `hm*`), hình ở `phong.js` + `vat3d.js`.
   - **Khung mở app `.hm`** (chỉ ở Tổng quan, một khung vẽ dùng lại suốt phiên): sự kiện gần nhất, D−n, % hoàn thành, nút Rà soát · Mở trang sự kiện, góc nhìn (Toàn cảnh · Hội trường · Sảnh đón khách; triển lãm: Gian hàng MANI · Toàn khu), **lưu đồ 7 phần** (`hmLuuDo`), hàng thẻ sự kiện kèm %, lịch nhỏ bấm phóng to (tháng / cả năm). Chạm vật trong phòng ⇒ hồ sơ của vật. Phím ← → đổi sự kiện, Esc đóng.
   - **% hoàn thành dùng MỘT cách tính ở mọi nơi**: `read6(P)` ⇒ `{n, m, pc}` (số mục đã xong / tổng số mục của các phần đã tới kỳ). Không tính riêng ở màn nào khác.
