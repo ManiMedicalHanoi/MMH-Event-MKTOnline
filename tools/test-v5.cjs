@@ -8,7 +8,7 @@
    big   : 60 sự kiện, khoảng 2.400 việc */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), DAY = '2026-12-24', want = (process.argv[2] || 'so,board,work,safe,phone,big').split(',');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; fs.readFile(path.join(ROOT, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 let bad = 0, n = 0; const ok = (g, name, v, more) => { n++; if (!v) bad++; if (!v || process.env.V) console.log((v ? '  đạt  ' : '  HỎNG ') + g + ' · ' + name + (v || more === undefined ? '' : ' → ' + JSON.stringify(more))); };
 const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];

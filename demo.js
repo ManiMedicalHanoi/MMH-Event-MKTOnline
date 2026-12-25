@@ -43,6 +43,9 @@
   var PICS = [[/key visual|poster/i, ["ws-comp-1.jpg", "ws-jizai-1.jpg", "ws-led-hn.jpg", "ws-restorative.jpg", "ws-led-vp.jpg", "knife-hero.jpg", "bleach-shine.png"]], [/backdrop|vách/i, ["ws-jizai-2.jpg"]], [/standee/i, ["standee.png"]],
     [/flyer|brochure|ctkm/i, ["line-01.png", "line-02.png", "diabur-ipr.png", "line-04.png"]], [/thẻ đeo|bảng tên/i, ["catalog-p3.png"]], [/set up|ảnh gian hàng/i, ["ws-jizai-kit.jpg"]], [/ảnh \/ video/i, ["ws-jizai-3.jpg", "ws-comp-2.jpg", "ws-comp-3.jpg"]],
     [/teaser|giới thiệu chương|đếm ngược|cảm ơn/i, ["line-03.png", "line-05.png", "line-06.png", "ws-comp-3.jpg", "comp-nano.png", "mani-bond.png"]], [/video recap/i, ["ws-jizai-3.jpg"]]];
+  /* v5.1: ấn phẩm mẫu (hư cấu) đúng tên từng sự kiện, để chạm vào hạng mục trong mô phỏng 3D là thấy đúng ấn phẩm đó */
+  var ART = [[/key visual|poster/i, "poster", "123678"], [/^backdrop/i, "backdrop", "1368"], [/^standee/i, "standee", "1368"], [/^flyer/i, "flyer", "123678"], [/^thẻ đeo/i, "thedeo", "1368"], [/^set up hoàn thiện/i, "setup", "168"]];
+  var artFor = function(t, i){ for (var k = 0; k < ART.length; k++) if (ART[k][0].test(t) && ART[k][2].indexOf(String(i + 1)) >= 0) return "sample/" + ART[k][1] + "-" + (i + 1) + ".webp"; return ""; };
   var imgFor = function(t, i){ for (var k = 0; k < PICS.length; k++) if (PICS[k][0].test(t)) return PICS[k][1][i % PICS[k][1].length]; return ""; };
   var ddiff = function(a, b){ return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5); };
   var by = function(list, k, v){ return list.filter(function(x){ return x[k] === v; })[0]; };
@@ -140,7 +143,7 @@
           else if (/video/i.test(t.title)){ f.name = "Video recap (mẫu)"; f.url = IMG + (im || "ws-jizai-3.jpg"); f.thumb = f.url; }
           else if (/kế hoạch|đối chiếu|khảo sát/i.test(t.title)){ f.name = /khảo sát/i.test(t.title) ? "Kết quả khảo sát QR (mẫu)" : "Google Sheet (mẫu)"; f.url = "https://docs.google.com/spreadsheets/"; }
           else { f.name = "Bài đăng Facebook (mẫu)"; f.url = IMG + (im || "line-03.png"); f.thumb = f.url; } }
-        else if (im){ f.kind = "image"; f.mime = /png$/.test(im) ? "image/png" : "image/jpeg"; f.url = IMG + im; f.thumb = f.url; f.name = t.title.split(/[\/(,]/)[0].trim() + " (mẫu)." + im.split(".").pop(); }
+        else if (im){ var ar = artFor(t.title, i); if (ar) im = ar; f.kind = "image"; f.mime = ar ? "image/webp" : /png$/.test(im) ? "image/png" : "image/jpeg"; f.url = ar || IMG + im; f.thumb = f.url; f.name = t.title.split(/[\/(,]/)[0].trim() + " (mẫu)." + im.split(".").pop(); }
         else { f.kind = "file"; f.mime = "application/pdf"; f.url = "sample/tai-lieu-mau.pdf"; f.name = t.title.split(/[\/(,+]/)[0].trim().replace(/\s+/g, "_") + "_(mau).pdf"; }
         D.files.push(f); D.log.push({ at: at, by: f.by, action: f.kind === "link" ? "Thêm link" : "Tải tệp", eventId: e.id, taskId: t.id, text: f.name });
       });
