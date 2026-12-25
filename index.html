@@ -1823,7 +1823,7 @@ var EH_CFG = {
   api: "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec",   /* backend marketing ▸ MKT_EventHub.gs + MKT_EventHubPlus.gs */
   hub: "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec",   /* Training Hub — đăng nhập email + mã */
   img: "https://manimedicalhanoi.github.io/Training-Hub/media/brand/",
-  ver: "5.2"
+  ver: "5.3"
 };
 </script>
 <script>if (/[?&]demo=1/.test(location.search) && !window.EH_DEMO) document.write('<script src="demo.js"><\/script>');</script>
@@ -4904,7 +4904,7 @@ function pgFiles(e, k, tasks){
   tasks.forEach(function(t){ filesOf(t.id).forEach(function(f){ var th = fileThumb(f, 900); put({ id: f.id, name: f.name || t.title, url: f.url || "", img: th || pgThumb(f), lb: th ? 1 : 0, by: f.by || "", at: f.at ? fmt(String(f.at).slice(0, 10)) : "", o: String(f.at || "") }); }); });
   var it = /^(backdrop|standee|poster|flyer|badge)$/.test(k) && PG_IT.filter(function(x){ return x[0] === k; })[0];
   if (it){
-    apList().forEach(function(a){ if (a.eventId !== e.id || a.kind === "post" || !(PG_DOC[a.docType] === k || it[2].test(nrm(a.title)))) return; (a.files || []).forEach(function(f, i){ put({ id: a.id + "-" + i, name: a.title, url: f.url || "", img: pgThumb(f), note: a.status, by: a.by || "", at: a.updatedAt ? fmt(String(a.updatedAt).slice(0, 10)) : "", o: String(a.updatedAt || "") }); }); });
+    apList().forEach(function(a){ if (a.eventId !== e.id || a.kind === "post" || !(PG_DOC[a.docType] === k || it[2].test(nrm(a.title)))) return; (a.files || []).forEach(function(f, i){ var t = String(f.at || a.updatedAt || ""); put({ id: a.id + "-" + i, name: a.title, url: f.url || "", img: pgThumb(f), note: a.status, by: a.by || "", at: t ? fmt(t.slice(0, 10)) : "", o: t + "#" + (100 + i) }); }); });
     if (!out.some(function(f){ return f.img; })) ((lnk(e) || {}).designs || []).forEach(function(d, i){ if (d.lk && it[2].test(nrm(d.type + " " + d.task))) put({ id: "OR" + i, name: d.type || "Bản thiết kế", url: d.lk, img: pgThumb({ url: d.lk, kind: /\.(png|jpe?g|webp)$/i.test(d.lk) ? "image" : "" }), note: "ORDER REPORT", by: d.pic || "", at: d.done || d.dl ? fmt(d.done || d.dl) : "", o: String(d.done || d.dl || "") }); });
   }
   if (k === "place") S.D.files.forEach(function(f){ if (f.eventId === e.id && /lay ?out|so do|mat bang|ban ve|floor ?plan/.test(nrm(f.name || "")) && !/[?&]bt=/.test(f.url || "")){ var th = fileThumb(f, 900); put({ id: f.id, name: f.name, url: f.url || "", img: th || pgThumb(f), lb: th ? 1 : 0, by: f.by || "", at: f.at ? fmt(String(f.at).slice(0, 10)) : "", o: "9" + String(f.at || "") }); } });
