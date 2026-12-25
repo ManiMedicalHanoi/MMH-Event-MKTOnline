@@ -2490,7 +2490,7 @@ function upload(files, evId, taskId){
         api("ehUpload", { rid: rid(), eventId: evId, taskId: taskId || "", name: file.name, mime: file.type || "application/octet-stream", data: String(rd.result).split(",")[1] }).then(function(d){
           if (!d || !d.ok) throw new Error(d && d.error || "Không tải lên được");
           if (tmp.thumb) d.file.thumb = d.file.thumb || tmp.thumb;
-          swp(S.D.files, tmp, d.file); if (d.folderUrl){ var e = evById(evId); if (e && !e.folderUrl) e.folderUrl = d.folderUrl; } render();
+          swp(S.D.files, tmp, d.file); if (d.folderUrl){ var e = evById(evId); if (e){ e.folderUrl = d.folderUrl; if (d.folderId) e.folderId = d.folderId; } } render();
           var t = taskId && taskById(taskId);
           if (t && t.proof && t.status !== "Xong" && t.status !== "Chờ duyệt" && t.pic === me() && !canEv(evById(t.eventId))) suggest(t); else toast("Đã tải lên " + file.name);
         }).catch(function(err){ rmv(S.D.files, tmp); render(); toast(file.name + ": " + err.message, true); });
@@ -3598,7 +3598,7 @@ function mWeek(m){
     '<div><label class="fl" for="ck-block">Vấn đề tồn đọng / rủi ro</label><textarea class="in" rows="2" id="ck-block">' + v("block", blk) + "</textarea></div>" +
     '<div><label class="fl" for="ck-help">Cần quản lý hỗ trợ <span class="muted">(nếu có — quản lý nhận email)</span></label><input class="in" id="ck-help" value="' + esc(c ? c.help || "" : "") + '" placeholder="Ví dụ: duyệt thêm 5 triệu chi phí in gấp"></div>' +
     '<div><label class="fl" for="ck-next">Tuần tới</label><textarea class="in" rows="2" id="ck-next">' + v("next", nxt) + "</textarea></div>" +
-    '<p class="small muted" style="margin:0">App đã điền sẵn từ danh sách việc — sửa lại cho đúng ý. Chọn Đỏ hoặc ghi “Cần hỗ trợ” ⇒ quản lý nhận email. Báo cáo tuần Report Hub tự lấy tiến độ việc.</p>' +
+    '<p class="small muted" style="margin:0">App đã điền sẵn từ danh sách việc — sửa lại cho đúng ý. Chọn Đỏ hoặc ghi “Cần hỗ trợ” ⇒ quản lý nhận email.</p>' +
     (prev.length ? '<div class="ckprev"><b class="small">Các tuần trước</b>' + prev.map(function(x){ return '<div><span class="pill ' + RAG_K[x.rag] + '"><i></i>' + esc(x.rag) + '</span> <small class="muted">tuần ' + esc(fmt(x.week)) + "</small> " + esc(String(x.done || "").replace(/\n/g, " · ").slice(0, 140)) + "</div>"; }).join("") + "</div>" : "") +
     '<p class="small" id="ck-err" style="color:var(--crit);margin:0"></p></form><div class="mf"><span class="sp"></span><button class="btn" data-act="mclose">Huỷ</button><button class="btn pri" data-act="saveweek">Lưu</button></div>';
 }
@@ -5498,9 +5498,9 @@ function quaEv(e){ var en = String(e && (e.end || e.start) || "").slice(0, 10); 
 function qua62(){
   if (!S.D || !S.D.tasks) return; var E = {}; S.D.events.forEach(function(e){ E[e.id] = quaEv(e); });
   S.D.tasks.forEach(function(t){
-    var raw = t.qua && t.status === "Xong" ? t.st0 : t.status || "Chưa làm", en = E[t.eventId], up = String(t.updatedAt || "").replace(" ", "T"), due = String(t.due || "").slice(0, 10);
-    if (en && !/^(Xong|Bỏ qua)$/.test(raw) && !(due && due >= TISO) && !(/^(Đang làm|Pending|Chờ duyệt)$/.test(raw) && up > QUA_TU && up.slice(0, 10) > en && !/^(|Hệ thống)$/.test(t.updatedBy || ""))){ t.st0 = raw; t.qua = 1; t.status = "Xong"; }
-    else if (t.qua){ if (t.status === "Xong") t.status = t.st0; delete t.qua; delete t.st0; }
+    var raw = t.qua && t.status === "Xong" && t.qat === t.updatedAt ? t.st0 : t.status || "Chưa làm", en = E[t.eventId], up = String(t.updatedAt || "").replace(" ", "T"), due = String(t.due || "").slice(0, 10);
+    if (en && !/^(Xong|Bỏ qua)$/.test(raw) && !(due && due >= TISO) && !(/^(Đang làm|Pending|Chờ duyệt)$/.test(raw) && up > QUA_TU && up.slice(0, 10) > en && !/^(|Hệ thống)$/.test(t.updatedBy || ""))){ t.st0 = raw; t.qua = 1; t.qat = t.updatedAt; t.status = "Xong"; }
+    else if (t.qua){ t.status = raw; delete t.qua; delete t.st0; delete t.qat; }
   });
 }
 var _render62 = render;
