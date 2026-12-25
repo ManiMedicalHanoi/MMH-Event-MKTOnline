@@ -14,7 +14,7 @@ BO=[
  ('m5','Business_Male_06',[('Male_Adult_09',1)],.9,'sang',{}),
  ('m6','Male_Adult_08',[('Business_Male_02',.75),('Male_Adult_08',.25)],.8,'vua',{}),
  ('m7','Male_Adult_14',[('Male_Adult_10',.7),('Male_Adult_14',.3)],.75,'vua',dict(hoi=1)),
- ('m8','Business_Male_07',[('Business_Male_02',.55),('Business_Male_07',.45)],.6,'vua',dict(bac=.5,hoi=1)),
+ ('m8','Business_Male_07',[('Business_Male_02',.55),('Business_Male_07',.45)],.6,'vua',dict(bac=.75)),
  ('m9','Male_Adult_11',[('Male_Adult_10',1)],.9,'ngam',{}),
  ('m10','Male_Adult_07',[('Male_Adult_09',.8),('Male_Adult_07',.2)],.85,'vua',{}),
  ('f1','Business_Female_01',[('Sports_Female_02',1)],.9,'nusang',dict(vest=1)),
@@ -96,8 +96,8 @@ def lam(b):
     duoico=(yy>.40)&(np.abs(xx-.5)<.5)
     dagan=dagan*np.maximum(tai,duoico*(1-sm(.018,.03,nham)));dagan=nd.gaussian_filter(dagan,1.5)
     if o.get('hoi'):dagan=np.maximum(dagan,(yy<.35)*sm(.5,.6,LB[...,0])*(1-sm(.02,.034,nham)));dagan=np.where(yy<.35,nd.gaussian_filter(dagan,9),dagan)
-    if ma=='m8':   # hói đỉnh đầu, còn viền tóc bạc từ mang tai vòng ra sau gáy: theo hình khối thật của đầu, không theo màu ảnh
-        zt_=d['V'][:,1].max();vd=vaidau(d,lambda p:1. if p[2]<.035 and zt_-.175<p[1]<zt_-.062 else 0.);vd=nd.gaussian_filter(np.clip(vd,0,1),5);dagan=np.where(tai,dagan,1-sm(.35,.7,vd))
+    if ma in('m4','m8'):   # tóc hoa râm mỏng: phần trên trán vẫn là tóc, không nhận nhầm thành da
+        o3,k3=posmap(d,d['V'],512,d['ih']);o3=nd.zoom(o3,(S/512,S/512,1),order=1);ck=sm(.05,.066,d['V'][:,1].max()-o3[...,1]);fB=fB*ck;fm=fm*ck;dagan=dagan*ck
     toc=1-np.maximum(dagan,fB);
     L=LB-mB+T
     # tóc đen
@@ -133,6 +133,8 @@ def lam(b):
         if B=='Business_Male_07':zt&=~((Y>.82)&(np.abs(X-.5)<.22))
     if B=='Female_Adult_05':n0,n1=(.2,.26);zt&=~((np.abs(X-.5)<.075)&(Y<.8)&(Y>.4)&(LJ[...,1]<.02))
     ztop=zt*(1-sm(n0,n1,dt));zbot=zd.astype(float)
+    if B=='Business_Male_07':   # đỉnh vai áo sơ mi lấn sang nền đen cạnh gấu quần: trả lại màu áo
+        net8=((Y>.436)&(Y<.5)&((X<.31)|(X>.69))&(LJ[...,0]<.72))|((LJ[...,0]<.3)&(Y>.08)&(Y<.7)&(np.abs(X-.5)<.215))|((LJ[...,0]<.02)&(Y>.45)&(Y<.7));LJ=np.where(net8[...,None],np.median(LJ[(Y>.5)&(Y<.6)&(np.abs(X-.15)<.08)],0),LJ);giay=giay&~(net8|((Y>.44)&(Y<.5)))
     L2=LJ.copy();L2=np.where(skin[...,None]>0,(LJ-md+T)*skin[...,None]+LJ*(1-skin[...,None]),L2)
     # giày, bốt: đen, trơn
     g_=nd.gaussian_filter((giay&((skin<.4)|(not nu))).astype(float),1)[...,None];L2=L2*(1-g_)+np.stack([np.clip(.17+(LJ[...,0]-.3)*.35,.08,.34),LJ[...,1]*.15,LJ[...,2]*.15],-1)*g_

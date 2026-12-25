@@ -15,6 +15,11 @@ def mot(b):
     ma=b[0];z=np.load('ra/%s.npz'%ma);P,N,U,J,W,T,R,cut,moc=[z[k] for k in('P','N','U','J','W','T','R','cut','moc')];nu=ma[0]=='f'
     hd=GIU.index('Head');sp=GIU.index('Spine2')
     part=np.zeros(len(P),int)
+    # lọn tóc rời (tấm mỏng): lấy pháp tuyến của da đầu ngay bên dưới và hướng ra ngoài, để sáng đều với phần tóc còn lại khi nhìn từ trên xuống
+    k1=np.flatnonzero(cut==1);dau_=np.flatnonzero((cut==0)&(((J==hd)*W).sum(1)>.5))
+    if len(k1) and len(dau_):
+        from scipy.spatial import cKDTree
+        c0=P[dau_].mean(0);_,ix=cKDTree(P[dau_]).query(P[k1],k=8);n1=N[dau_][ix].mean(1);n2=P[k1]-c0;n2/=np.linalg.norm(n2,axis=1,keepdims=True)+1e-9;n1=n1*.6+n2*.7;N=N.copy();N[k1]=n1/(np.linalg.norm(n1,axis=1,keepdims=True)+1e-9)
     # kính gọng mảnh: hai mắt kính bo góc, cầu mũi, hai càng ra tai
     e0,e1,mu=moc[0],moc[1],moc[2];cg=(e0+e1)/2;half=abs(e0[0]-e1[0])/2;zf=max(e0[2],e1[2])+.0135
     KP=[];KN=[];KT=[]

@@ -29,6 +29,7 @@ export function nen(s, a, t, o) {   /* o: { ban: ghế có bàn trước mặt, 
     case "cuoi": return [{ ten: "cuoi", s: p }];
     case "dat": case "xep": case "demo": return [{ ten: "lamban", s: p }];
     case "lay": return [{ ten: "lamgiua", s: p }];
+    case "dat qua": return [{ ten: "dung", s: p }];   /* đứng sau ghế, với tay qua lưng ghế đặt đồ lên bàn */
     case "nghi": return h > .55 ? [{ ten: "dt", s: p }] : [{ ten: "nghi", s: p }];
     case "nhin": return luan(["nhin", "cho", "dung"], t, h, 5);
     case "moi": return [{ ten: "dung", s: p }, { ten: "moi", s: u % 3.4, w: mem(0, .3, u % 3.4) * (1 - mem(2.7, 3.3, u % 3.4)) }];
@@ -53,6 +54,7 @@ export function than(D, s, a, t, w, o) {
     case "doc ngoi": cui(.08); dau(.34); break;
     case "quet": dau(.1); break;
     case "cam xem": case "doc": dau(.34 + .05 * S(t * .9 + h * 9), .1 * S(t * .5 + h * 7)); break;
+    case "dat qua": { const q = mem(0, .45, u); cui(.5 * q); dau(.16 * q, .18 * S(t * .9 + h * 6)); break; }
     case "ngam": cui(.2); dau(.26, .35 * S(t * .8 + h * 6)); break;
     case "viet dung": cui(.42); dau(.3); break;
     case "chi": cui(.4); dau(.2, .22 * mem(.5, .9, S(t * .8 + h * 6))); break;
@@ -96,6 +98,7 @@ export function tay(D, s, a, t, w, o) {
     case "viet dung": D.tay(P, -.11 + .02 * n, y0 + .05, .42 + .01 * S(t * 13 + h), w, -.8, -.4, -.4, [.3, -.45, 1, .5, .7, 0]).nam(P, .55 * w, .55); D.tay(L, .17, y0 + .035, .36, w, .8, -.4, -.4, [-.35, -.2, 1, -.8, .5, 0]); return ["but", "P"];
     case "cam xem": { const q = .16 * S(t * .7 + h * 8); haiTay(D, w, .085, 1.12 + .02 * b, .24, .5, HOP); return [cam === "tui" || cam === "coi" || !cam ? "hop" : cam, 0, 1.2 + .02 * b, .37, -.5 + q, .7 * S(t * .8 + h * 5)]; }
     case "doc": haiTay(D, w, .12, 1.1, .22, .45, [0, .5, 1, 0, 1, 0]); return ["to", 0, 1.22, .33, -.75, 0];
+    case "dat qua": { const q = mem(0, .5, u), e = S(t * 3.2 + h * 6); haiTay(D, w, .15 + .02 * e, 1.16 - .02 * q + .035 * e, .44 + .2 * q, .5, HOP); return null; }
     case "ngam": if (h > .45) { D.tay(P, -.12, .98 + .05 * b, .36, w * mem(.2, .7, S(t * .9 + h * 4) + .4), -.8, -.8, -.3, [.1, -.5, 1, .6, .6, 0]).nam(P, .4 * w); } return null;
     case "tu van": if (cam === "hop") { const q = o.noi || 0; D.tay(L, .1, 1.05 + .06 * q, .26 + .06 * q, w, .8, -1, -.4, [-.2, .2, 1, 0, 1, 0]).nam(L, .45 * w, .3); return ["hop", "L"]; } return null;
     case "tro chuyen": case "hoi han": if (cam === "ly") { D.tay(P, -.16, 1.08, .2, w, -.8, -1, -.5, [.5, .1, 1, 0, 1, 0]).nam(P, .7 * w, .3); return ["ly", "P"]; } if (cam === "tui" || cam === "coi") { D.tay(P, -.24, .77, .03, w * .85, -.3, 0, -1).nam(P, .9 * w, .4); return [cam, "P"]; } if (cam === "hop") { D.tay(L, .1, 1.05, .24, w, .8, -1, -.4, [-.2, .2, 1, 0, 1, 0]).nam(L, .5 * w); return ["hop", "L"]; } if (cam === "to nho") { D.tay(L, .13, .98, .2, w, .7, -1, -.4, [-.3, .2, 1, 0, 1, 0]).nam(L, .5 * w); return ["to nho", "L"]; } return null;

@@ -51,8 +51,8 @@ mat4 xuong(){return xg(xi.x)*xw.x+xg(xi.y)*xw.y+xg(xi.z)*xw.z+xg(xi.w)*xw.w;}`;
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uM;varying vec4 vA;varying vec4 vQ;varying vec4 vK;varying float vMo;float mDa;").replace("#include <map_fragment>", `if(vMo>.5&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<vMo/16.)discard;
 #include <map_fragment>
         vec3 mk=texture2D(uM,vMapUv).rgb;float lu=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));mDa=mk.b;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vA.rgb*clamp(pow(lu/vK.z,.8),.25,1.7),mk.r*vA.a);diffuseColor.rgb=mix(diffuseColor.rgb,vQ.rgb*clamp(pow(lu/vK.w,.7),.3,1.8),mk.g*vQ.a);diffuseColor.rgb*=mix(1.,vK.x,mk.b);`).replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(.82,.56,mDa);"); };
-    m.customProgramCacheKey = () => "nguoi90"; return m;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vA.rgb*clamp(pow(lu/vK.z,.8),.25,1.7),mk.r*vA.a);diffuseColor.rgb=mix(diffuseColor.rgb,vQ.rgb*clamp(pow(lu/vK.w,.7),.3,1.8),mk.g*vQ.a);diffuseColor.rgb*=mix(1.,vK.x,mk.b);`).replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(.82,.56,mDa);").replace("#include <normal_fragment_begin>", "float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;"); };
+    m.customProgramCacheKey = () => "nguoi90b"; return m;
   };
   const LOAI = [...new Set(ds.map(d => d.loai))].map(id => {
     const t = L[id], ai = ds.map((d, i) => i).filter(i => ds[i].loai === id), m = vat(t); let s = 0; xoa.push(m);
