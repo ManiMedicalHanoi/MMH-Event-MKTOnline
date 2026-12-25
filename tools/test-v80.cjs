@@ -125,6 +125,7 @@ async function dau() {
     }
     if (!dt) { await p.evaluate(() => { EH_X('HM').st.settle(); }); const w = await p.evaluate(() => EH_X('HM').st.where('kol')); const [x, y] = Array.isArray(w[0]) ? w[0] : w; await p.mouse.move(x, y); await p.waitForTimeout(150); ok(g, 'rê chuột vào đồ vật: hiện tên và tình trạng', /\S+.*(trễ hạn|chưa làm|đang làm|đã xong)/.test(await p.evaluate(() => (document.querySelector('.hm .pg-ho') || {}).textContent || '')));
       await p.mouse.move(4, 4); await p.click('.hm-cg [data-loc9=cho]'); const c = await p.evaluate(() => [...document.querySelectorAll('.hm .pg-t.st-todo:not(.s):not(.off),.hm .pg-t.st-none:not(.s):not(.off)')].length); ok(g, 'bấm chú thích: hiện tên các hạng mục chưa làm', c >= 3 && await p.getAttribute('.hm-cg [data-loc9=cho]', 'aria-pressed') === 'true', c); await p.click('.hm-cg [data-loc9=cho]'); ok(g, 'bấm lần nữa: thu lại thành chấm', await p.evaluate(() => ![...document.querySelectorAll('.hm .pg-t:not(.pg-ng):not(.an)')].some(e => !e.classList.contains('s') && !e.classList.contains('off')))); }
+    { const c = await p.evaluate(() => { const r = document.querySelector('.hm-cg').getBoundingClientRect(), t = document.querySelector('.hm-tl').getBoundingClientRect(); return [r.height, r.left, r.right, innerWidth, r.bottom <= t.top + 1 || r.top >= t.bottom]; }); ok(g, ten + ': chú thích gọn một dòng, không đè thanh nút', c[0] <= 46 && c[1] >= 0 && c[2] <= c[3] && c[4], c); }
     ok(g, ten + ': không tràn ngang', await p.vua()); await p.xong(g);
   }
 }
