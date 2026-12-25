@@ -3,7 +3,7 @@
    mo   : mở app thấy ngay sự kiện gần nhất, % khớp số liệu, lưu đồ đủ 7 phần, vẽ lại không mất hình, không nhảy trang
    doi  : đổi sự kiện bằng thẻ, lịch nhỏ phóng to, lịch cả năm, phím mũi tên
    phan : khung rà soát, chạm vật trong phòng, góc nhìn, bàn phím
-   co   : 6 cỡ màn hình không tràn, không đè nhau, vùng bấm đủ lớn (co1 = máy tính, co2 = điện thoại)
+   co   : 7 cỡ màn hình không tràn, không đè nhau, vùng bấm đủ lớn (co1 = máy tính, co2 = điện thoại)
    hong : không có WebGL, tắt mô phỏng, mất ngữ cảnh đồ họa, giảm chuyển động, thành viên thường */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), want = (process.argv[2] || 'mo,doi,phan,co,hong').split(','), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -50,7 +50,7 @@ async function phan() {
   const tl = await p.evaluate(() => { const r = EH_X('hmRows()').find(r => /triển lãm/i.test(r.e.type) && !r.P.past); if (!r) return null; EH_X('hmGo')(r.e.id); return EH_X('HM').st.goc(); }); ok(g, 'triển lãm: mở thẳng vào gian hàng', tl === 'gh', tl); await p.xong(g);
 }
 async function co(L) {
-  await Promise.all((L || [[1920, 969], [1366, 650], [1024, 720], [390, 844], [360, 640], [844, 390]]).map(async ([w, h]) => {
+  await Promise.all((L || [[1920, 969], [1366, 650], [1280, 800], [1024, 720], [390, 844], [360, 640], [844, 390]]).map(async ([w, h]) => {
     const g = 'co ' + w + '×' + h, m = w <= 860, p = await open({ ctx: { viewport: { width: w, height: h }, isMobile: m, hasTouch: m } }); await yen(p);
     const r = await p.evaluate(m => { const R = s => { const e = document.querySelector(s); if (!e || !e.offsetHeight) return null; const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); }, de = (a, b) => a && b && Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 2 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 2, S = ['.hm-hd', '.hm-tl', '.hm-fl', '.hm-rl', '.hm-ca'], Q = S.map(R), o = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (de(Q[i], Q[j])) o.push(S[i] + ' đè ' + S[j]);
       const nho = [...document.querySelectorAll('.hm button,.hm a')].filter(b => b.offsetHeight && !b.closest('.pg-tags') && b.getBoundingClientRect().height < (m ? 40 : 36)).map(b => b.className + b.innerText.slice(0, 20)), cat = [...document.querySelectorAll('.hm-fl b,.hm-fl small,.hm-tl button')].filter(e => e.offsetWidth && e.scrollWidth > e.offsetWidth + 1).map(e => e.innerText); return { tran: document.documentElement.scrollWidth - innerWidth, o, nho, cat, nav: (() => { const a = document.querySelector('header.top .nav'), b = document.querySelector('header.top .search'); if (!a || !a.offsetWidth) return true; const x = [...a.querySelectorAll('a,button')].filter(e => e.offsetWidth).reduce((q, e) => Math.max(q, e.getBoundingClientRect().right), 0); return x <= b.getBoundingClientRect().left + 1; })() }; }, m);
@@ -67,6 +67,6 @@ async function hong() {
     (async () => { const g = 'hong giảm chuyển động', p = await open({ ctx: { reducedMotion: 'reduce' } }); await p.waitForTimeout(500); await p.click('.hm-ca'); await p.click('.hm-lc [data-hm-x]'); ok(g, 'lịch đóng mở ngay', !(await p.locator('.hm-lc').count())); await p.xong(g); })(),
     (async () => { const g = 'hong thành viên', p = await open({ q: '&as=' + encodeURIComponent('Đức Anh') }); ok(g, 'thành viên thường thấy khung 3D', await p.locator('.hm canvas').count() === 1); await p.xong(g); })()]);
 }
-srv.listen(0, async () => { BASE = 'http://127.0.0.1:' + srv.address().port; const t0 = Date.now(); B = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const F = { mo, doi, phan, co, hong, co1: () => co([[1920, 969], [1366, 650], [1024, 720]]), co2: () => co([[390, 844], [360, 640], [844, 390]]) };
+srv.listen(0, async () => { BASE = 'http://127.0.0.1:' + srv.address().port; const t0 = Date.now(); B = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const F = { mo, doi, phan, co, hong, co1: () => co([[1920, 969], [1366, 650], [1280, 800], [1024, 720]]), co2: () => co([[390, 844], [360, 640], [844, 390]]) };
   for (const k of want) try { await F[k](); } catch (e) { bad++; n++; console.log('  HỎNG ' + k + ' dừng giữa chừng → ' + String(e.message).split('\n').slice(0, 3).join(' | ')); }
   console.log((bad ? 'CÒN LỖI: ' + bad + '/' : 'ĐẠT ') + n + ' kiểm tra · ' + want.join(',') + ' · ' + Math.round((Date.now() - t0) / 1000) + ' giây'); await B.close(); srv.close(); process.exit(bad ? 1 : 0); });
