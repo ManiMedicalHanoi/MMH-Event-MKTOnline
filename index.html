@@ -2105,7 +2105,7 @@ var EH_CFG = {
   api: "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec",   /* backend marketing ▸ MKT_EventHub.gs + MKT_EventHubPlus.gs */
   hub: "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec",   /* Training Hub — đăng nhập email + mã */
   img: "https://manimedicalhanoi.github.io/Training-Hub/media/brand/",
-  ver: "6.2.1"
+  ver: "6.3"
 };
 </script>
 <script>if (/[?&]demo=1/.test(location.search) && !window.EH_DEMO) document.write('<script src="demo.js"><\/script>');</script>
@@ -6212,7 +6212,7 @@ function bvMo(id){
   var e = evById(id); if (!e || BVM) return; if (!canEv(e)){ toast("Người phụ trách sự kiện hoặc quản lý dựng bố trí.", true); return; } if (pgKind(e) === "webinar"){ toast("Sự kiện trực tuyến không cần bố trí phòng."); return; }
   BVM = 1; var cho = setTimeout(function(){ toast("Đang mở bản vẽ"); }, 700); Promise.all([import("./ban-ve.js?v=" + EH_CFG.ver), pgLoad().catch(function(){ return null; })]).then(function(M){
     clearTimeout(cho); var d = pgEv(evById(id)); d.items.forEach(function(x){ x.tasks = (x.tasks || []).filter(function(t){ return canTask(taskById(t.id) || {}); }); });
-    BVM = M[0].mo({ d: d, phong: M[1], font: getComputedStyle(document.body).fontFamily, logo: "img/mani_logo_box.png", coLuu: !!pgLuu(evById(id)), onClose: function(){ BVM = null; if (HM.st && HM.st.wake) HM.st.wake(); if (PG.api) PG.api.stage.wake(); },
+    BVM = M[0].mo({ v: EH_CFG.ver, d: d, phong: M[1], font: getComputedStyle(document.body).fontFamily, logo: "img/mani_logo_box.png", coLuu: !!pgLuu(evById(id)), onClose: function(){ BVM = null; if (HM.st && HM.st.wake) HM.st.wake(); if (PG.api) PG.api.stage.wake(); },
       onReset: function(){ pgBo(d); }, onSave: function(code, ids){ pgGiu(d, code); if (ids.length) bulk62(id, ids); } });
   }).catch(function(x){ clearTimeout(cho); BVM = null; toast("Chưa mở được bản vẽ: " + x.message, true); });
 }

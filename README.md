@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.2.1).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.3).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,13 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v6.3 (25/12/2026) — PHIẾU BỐ TRÍ EXCEL GỬI ĐỊA ĐIỂM** (người dùng: "Làm thêm file Excel" cho khách sạn điền, sự kiện chưa có file mặt bằng). Không đổi máy chủ.
+  - Dựng bố trí ▸ Chọn mẫu ▸ **Tải phiếu**: file `<ngày>_MMH_Phieu-bo-tri_<sự kiện>.xlsx` điền sẵn thông tin sự kiện, hạng mục đang có trên bản vẽ và ảnh sơ đồ (trang "Sơ đồ"). Kích thước phòng còn là tạm tính (`bietPhong()`) ⇒ để trống cho địa điểm điền. **Nhập phiếu**: đọc file địa điểm gửi lại, hiện bảng Hạng mục, Bản vẽ, Phiếu cho những chỗ khác nhau và ghi chú kỹ thuật, bấm Cập nhật mới đổi bản vẽ; Hoàn tác được. Triển lãm không có phiếu này.
+  - `phieu.js`: `DONG` / `TIN` = danh sách dòng của phiếu; `doc(buffer)`, `ghi(mẫu, dữ liệu)` tự đọc ghi .xlsx (zip + XML, không thư viện). Đọc theo chữ ở cột Hạng mục và tiêu đề cột nên địa điểm thêm dòng, lưu lại bằng Google Sheets hay LibreOffice vẫn đọc được; ô không đọc được và dòng địa điểm tự thêm đều được liệt kê, không bỏ qua im lặng. Ô trống = không đổi.
+  - `ban-ve.js`: `tom` (số liệu 1 buổi theo cột phiếu), `khac` (so sánh), `apPhieu` (cập nhật: vật không đổi giữ nguyên chỗ; chồng nhau ⇒ `goChong` dời sang chỗ trống gần nhất; vẫn lỗi ⇒ thử xếp lại theo mẫu, lấy cách ít lỗi hơn). Phiếu có mục Buổi chiều ⇒ tách 2 buổi. Thêm trần cao (`vo.cao`, `vo.caoS`), cảnh báo LED, backdrop cao hơn trần.
+  - Mẫu trắng `mau/phieu-bo-tri.xlsx` do `python3 tools/xlsx/mau_phieu.py` dựng theo `DONG` (sơ đồ tham khảo: `node tools/xlsx/so-do-mau.cjs`). Thêm loại vật ở `DM` ⇒ thêm dòng ở `DONG` rồi dựng lại mẫu.
+  - Kho công khai: KHÔNG đưa phiếu khách sạn đã điền vào đây.
+  - Kiểm thử: `NODE_PATH=$(npm root -g) node tools/test-phieu.cjs [mau,vong,sua,phong,buoi,loi,dt]`.
 - **v6.2 (25/12/2026) — DỰNG BỐ TRÍ: bản vẽ mặt bằng tự dựng** (người dùng: sự kiện chưa có file mặt bằng thì "cần dựng một cái file mẫu đầy đủ các hạng mục, có thể tích vào là không có"; "chọn cái layout xong rồi kéo thả, kéo thả xong lại được chọn, tự xây dựng layout luôn"; "giống một bản thiết kế, kiểu chạy CAD, tùy chỉnh được").
   - **Mở**: nút Dựng bố trí ở cụm công cụ của khung 3D màn đầu (`hmBv`), hoặc trang sự kiện ▸ Phòng ▸ Địa điểm. Chỉ người phụ trách sự kiện và quản lý; sự kiện trực tuyến không có. `bvMo(id)` ⇒ `ban-ve.js ▸ mo({...})`, chỉ tải khi mở.
   - **Bản mẫu đủ hạng mục** (`bo-tri.js ▸ mau, MAU`): Hội thảo, Lớp học, Chữ U, Workshop, Phòng trống; triển lãm 3 × 3, 6 × 3, 6 × 6, 9 × 3 m. Số chỗ theo mục tiêu khách. Sự kiện thật chưa có bố trí thì phòng 3D cũng dùng bản mẫu này (`p.day`, `themDay`) và danh sách hạng mục hiện đủ, mục chưa có thông tin vẽ trong suốt (`DAY62`).
