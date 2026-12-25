@@ -1823,7 +1823,7 @@ var EH_CFG = {
   api: "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec",   /* backend marketing ▸ MKT_EventHub.gs + MKT_EventHubPlus.gs */
   hub: "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec",   /* Training Hub — đăng nhập email + mã */
   img: "https://manimedicalhanoi.github.io/Training-Hub/media/brand/",
-  ver: "5.1"
+  ver: "5.2"
 };
 </script>
 <script>if (/[?&]demo=1/.test(location.search) && !window.EH_DEMO) document.write('<script src="demo.js"><\/script>');</script>
@@ -1996,7 +1996,7 @@ function index(){
   var D = S.D, ix = { t: {}, kids: {}, files: {}, cmT: {}, cmE: {}, byEv: {}, ev: {} };
   D.events.forEach(function(e){ ix.ev[e.id] = e; });
   D.tasks.forEach(function(t){ ix.t[t.id] = t; (ix.byEv[t.eventId] = ix.byEv[t.eventId] || []).push(t); if (t.parentId) (ix.kids[t.parentId] = ix.kids[t.parentId] || []).push(t); });
-  D.files.forEach(function(f){ if (f.taskId) (ix.files[f.taskId] = ix.files[f.taskId] || []).push(f); });
+  D.files.forEach(function(f){ if (/[?&]bt=[\w-]{20,}/.test(f.url || "")) f.name = "Bố trí phòng (mô phỏng 3D)"; if (f.taskId) (ix.files[f.taskId] = ix.files[f.taskId] || []).push(f); });
   (D.comments || []).forEach(function(c){ if (c.taskId) (ix.cmT[c.taskId] = ix.cmT[c.taskId] || []).push(c); (ix.cmE[c.eventId] = ix.cmE[c.eventId] || []).push(c); });
   IX = ix;
 }
@@ -4880,7 +4880,7 @@ document.addEventListener("change", function(ev){
 function v5St(t){ var x = stateOf(t); return /^(done|skip|block|over|wait)$/.test(x) ? x : t.status === "Đang làm" ? "prog" : "todo"; }
 /* ── ① MÔ PHỎNG SỰ KIỆN 3D (v5.1 — người dùng: mô phỏng đúng sự kiện: số chỗ, số người đăng ký, hạng mục hoàn thành hay chưa; chạm vật nào ra ảnh / tệp / việc thật của vật đó;
    câu chữ trang trọng, không ví von). phong.js dựng hình; ở đây gắn VIỆC, TỆP, SỐ ĐĂNG KÝ thật vào từng hạng mục. Hạng mục nào có việc mới hiện; đủ cả mẫu việc cũ lẫn SOP v3. ── */
-var PG_NOT = /kiem ke|kiem dem|thu don|bao cao|cam on|recap|doi chieu|check in co chu ky|quyet toan|chi phi/;
+var PG_BT, PG_NOT = /kiem ke|kiem dem|thu don|bao cao|cam on|recap|doi chieu|check in co chu ky|quyet toan|chi phi/;
 var PG_IT = [
   ["place", ["Địa điểm", "Vị trí gian hàng"], /^(dat|chot|so sanh|khao sat|thue|xac nhan|hop dong|dang ky).*(dia diem|gian hang|phong hop|hoi truong|booth)/],
   ["backdrop", ["Backdrop", "Vách gian hàng"], /backdrop|vach gian hang|phong nen/, /^in (va|an|cac).*an pham|^in an pham|^nghiem thu an pham/, ["Backdrop, ấn phẩm in", "Vách, ấn phẩm in"]],
@@ -4907,8 +4907,32 @@ function pgFiles(e, k, tasks){
     apList().forEach(function(a){ if (a.eventId !== e.id || a.kind === "post" || !(PG_DOC[a.docType] === k || it[2].test(nrm(a.title)))) return; (a.files || []).forEach(function(f, i){ put({ id: a.id + "-" + i, name: a.title, url: f.url || "", img: pgThumb(f), note: a.status, by: a.by || "", at: a.updatedAt ? fmt(String(a.updatedAt).slice(0, 10)) : "", o: String(a.updatedAt || "") }); }); });
     if (!out.some(function(f){ return f.img; })) ((lnk(e) || {}).designs || []).forEach(function(d, i){ if (d.lk && it[2].test(nrm(d.type + " " + d.task))) put({ id: "OR" + i, name: d.type || "Bản thiết kế", url: d.lk, img: pgThumb({ url: d.lk, kind: /\.(png|jpe?g|webp)$/i.test(d.lk) ? "image" : "" }), note: "ORDER REPORT", by: d.pic || "", at: d.done || d.dl ? fmt(d.done || d.dl) : "", o: String(d.done || d.dl || "") }); });
   }
-  return out.sort(function(a, b){ return (b.img ? 1 : 0) - (a.img ? 1 : 0) || (a.o < b.o ? 1 : -1); }).slice(0, 12).map(function(f){ delete f.o; return f; });
+  if (k === "place") S.D.files.forEach(function(f){ if (f.eventId === e.id && /lay ?out|so do|mat bang|ban ve|floor ?plan/.test(nrm(f.name || "")) && !/[?&]bt=/.test(f.url || "")){ var th = fileThumb(f, 900); put({ id: f.id, name: f.name, url: f.url || "", img: th || pgThumb(f), lb: th ? 1 : 0, by: f.by || "", at: f.at ? fmt(String(f.at).slice(0, 10)) : "", o: "9" + String(f.at || "") }); } });
+  return out.filter(function(f){ return !/[?&]bt=/.test(f.url || ""); }).sort(function(a, b){ return (b.img ? 1 : 0) - (a.img ? 1 : 0) || (a.o < b.o ? 1 : -1); }).slice(0, 12).map(function(f){ delete f.o; return f; });
 }
+/* ── BỐ TRÍ RIÊNG CỦA TỪNG SỰ KIỆN (v5.2 — người dùng: "mỗi sự kiện có địa điểm, không gian, vị trí bố trí khác nhau; dựng đúng thực tế, real time") ──
+   Đọc từ: ① bố trí đã lưu = link của chính app gắn vào sự kiện, có mã ?bt= (dùng thao tác link.add sẵn có, bản mới nhất thắng)
+   ② bảng làm việc với khách sạn trong file kế hoạch: plan[id].layout = [{ group, item, val, status }] (máy chủ gửi thì dùng, chưa gửi thì bỏ qua)
+   ③ mục Trưng bày + standee + địa điểm trong file kế hoạch (máy chủ đang gửi). bo-tri.js đọc chữ và xếp phòng, phong.js dựng hình. */
+PG_BT = { cur: (location.search.match(/[?&]bt=([\w-]{20,})/) || [])[1] || "", ev: (location.hash.match(/^#ev-([\w-]+)/) || [])[1] || "" };
+function pgLuu(e){ var b = null; S.D.files.forEach(function(f){ if (f.eventId !== e.id) return; var m = String(f.url || "").match(/[?&]bt=([\w-]{20,})/); if (m && (!b || String(f.at || "") >= String(b.f.at || ""))) b = { code: m[1], f: f }; }); return b; }
+function pgBt(e){
+  var P = (S.D.plan || {})[e.id] || {}, I = P.info || {}, L = pgLuu(e), t = PG_BT.cur && PG_BT.ev === e.id && !(L && L.code === PG_BT.cur) ? PG_BT.cur : "", B = P.booth || {}, o = {};
+  o.rows = (P.layout || []).map(function(r){ return { group: r.group, item: r.item, val: r.val }; });
+  o.tasks = (P.tasks || []).filter(function(x){ return /trung bay|gian hang|ban hang/.test(nrm(x.group)); }).map(function(x){ return { group: x.group, detail: x.detail }; });
+  o.checklist = (P.checklist || []).filter(function(x){ return /standee|roll ?up/.test(nrm(x.category || "") + " " + nrm(x.item || "")); }).map(function(x){ return { category: x.category || "", item: x.item, qty: x.qty }; });
+  o.guests = I.guests || ""; o.format = I.format || ""; o.venue = [e.venue, I.venue !== e.venue && I.venue, Object.keys(B).map(function(k){ return "gian hàng " + k + ": " + B[k]; }).join("\n"), pgKind(e) === "trienlam" ? e.purpose : ""].filter(Boolean).join("\n");
+  o.luu = t || (L ? L.code : ""); if (t) o.tam = 1; else if (L){ o.by = L.f.by || ""; o.at = L.f.at ? fmt(String(L.f.at).slice(0, 10)) : ""; }
+  return o;
+}
+function pgGiu(d, code){   /* lưu bố trí: 1 link gắn vào sự kiện, đi qua đúng thao tác link.add đang dùng ở mục Tệp */
+  var e = evById(d.id); if (!e || !canEv(e)) return; var url = location.origin + location.pathname + "?bt=" + code + "#ev-" + e.id, cu = pgLuu(e);
+  var f = { id: "tmp-" + Date.now(), eventId: e.id, taskId: "", kind: "link", name: "Bố trí phòng (mô phỏng 3D)", url: url, by: me(), at: new Date().toISOString().slice(0, 19) }; PG_BT.cur = ""; S.D.files.push(f); render(); pgPut();
+  api("ehSave", { op: "link.add", rid: rid(), data: { eventId: e.id, taskId: "", url: url } }).then(function(r){ if (!r || !r.ok) throw new Error(r && r.error || "Không lưu được bố trí"); S.D.files[S.D.files.indexOf(f)] = r.file; if (cu && !/^tmp-/.test(cu.f.id)) pgBoTep(cu.f).catch(function(){}); render(); pgPut(); toast("Đã lưu bố trí của sự kiện"); })
+    .catch(function(err){ var i = S.D.files.indexOf(f); if (i >= 0) S.D.files.splice(i, 1); render(); pgPut(); toast(err.message, true); });
+}
+function pgBoTep(f){ var i = S.D.files.indexOf(f); if (i >= 0) S.D.files.splice(i, 1); return api("ehSave", { op: "file.delete", rid: rid(), data: { id: f.id } }); }
+function pgBo(d){ var e = evById(d.id), L = e && pgLuu(e); if (!L || !canEv(e)) return; pgBoTep(L.f).then(function(r){ if (!r || !r.ok) throw new Error(r && r.error || "Không thực hiện được"); toast("Đã dùng lại bố trí theo file kế hoạch"); }).catch(function(err){ S.D.files.push(L.f); render(); pgPut(); toast(err.message, true); }); render(); pgPut(); }
 /* khách: số theo đối tác / nguồn, theo ngày. App KHÔNG đọc họ tên / SĐT (máy chủ chỉ trả số đếm) ⇒ chỉ mở tệp gốc cho người có quyền */
 function pgGuest(e, r){
   var x = r.x || {}, src = (x.f && x.f.src) || {}, used = {}, C = (lnk(e) || {}).cust || {}, L = leafs(e.id).filter(function(t){ return v5St(t) !== "skip" && /nhom zalo|danh sach khach|thong tin khach|so dang ky|du lieu khach|^check in|moi khach/.test(nrm(t.title)); });
@@ -4942,7 +4966,7 @@ function pgItems(e, kind){
 }
 function pgEv(e){
   var r = regStats(e), past = (e.end || e.start) < TISO, act = +e.actual || +((lnk(e) || {}).off || {}).aPart || 0, kind = pgKind(e);
-  return { id: e.id, name: String(e.name).replace(/\s*\(mẫu\)\s*$/, ""), kind: kind, type: e.type || "", dates: evDates(e), city: e.city || "", venue: e.venue || "", dday: dday(e).big, past: past && act > 0, ended: past, people: past && act ? act : r.reg, target: r.target, need: past || !r.low ? 0 : r.paceN, items: pgItems(e, kind), guest: pgGuest(e, r) };
+  return { id: e.id, name: String(e.name).replace(/\s*\(mẫu\)\s*$/, ""), kind: kind, type: e.type || "", dates: evDates(e), city: e.city || "", venue: e.venue || "", dday: dday(e).big, past: past && act > 0, ended: past, people: past && act ? act : r.reg, target: r.target, need: past || !r.low ? 0 : r.paceN, items: pgItems(e, kind), guest: pgGuest(e, r), bt: kind === "webinar" ? null : pgBt(e), edit: canEv(e) ? 1 : 0 };
 }
 var PG = { m: null, p: null, api: null, off: LS.get("eh_sb50off") === "1", ev: "", show: null, sig: "" };
 function pgList(){ return tracked().filter(function(e){ return phase(e) !== "after"; }).map(pgEv); }
@@ -4952,7 +4976,7 @@ function pgPut(){   /* đưa phòng vào ô đang hiện trên màn (chỉ 1 khu
   var one = PG.show ? "" : slot.dataset.one || "", L = one ? [pgEv(evById(one))] : pgList(); if (!L.length){ if (!PG.show) slot.remove(); return; }
   var go = function(){
     var s2 = PG.show ? PG.show.querySelector(".pg-slot") : document.querySelector("#app .pg-slot"); if (!s2 || s2 !== slot) return;
-    if (!PG.api) PG.api = PG.m.mount(slot, { font: getComputedStyle(document.body).fontFamily, logo: "img/mani_logo_box.png", link: function(d){ return "#ev-" + d.id; }, onEvent: function(id){ PG.ev = id; }, onItem: function(){ if (PG.auto) pgAuto(false); } });
+    if (!PG.api) PG.api = PG.m.mount(slot, { font: getComputedStyle(document.body).fontFamily, logo: "img/mani_logo_box.png", link: function(d){ return "#ev-" + d.id; }, onEvent: function(id){ PG.ev = id; }, onItem: function(){ if (PG.auto) pgAuto(false); }, onLayout: pgGiu, onLayoutOff: pgBo });
     var A = PG.api; if (!A.one && A.cur()) PG.ev = A.cur().id;
     var id = one || (L.some(function(d){ return d.id === PG.ev; }) ? PG.ev : L[0].id), sig = JSON.stringify([one, id, L]); A.one = !!one; A.short = !one && !PG.show;
     if (sig !== PG.sig){ PG.sig = sig; A.update(L, id); } A.move(slot); A.back();
@@ -4990,6 +5014,7 @@ document.addEventListener("click", function(ev){
 });
 document.addEventListener("keydown", function(ev){
   if (!PG.show || ev.ctrlKey || ev.metaKey || ev.altKey) return; var k = ev.key; if ((k === " " || k === "Enter") && ev.target.closest && ev.target.closest("button,a")) return;
+  if (PG.api && PG.api.editing()){ if (k === "Escape"){ PG.api.edit(false); ev.preventDefault(); ev.stopPropagation(); } return; }
   if (k === "Escape"){ if (S.drawer) return; if (PG.api && PG.api.sel()) PG.api.pick(""); else pgClose(); } else if (k === "ArrowRight" || k === " " || k === "PageDown"){ pgAuto(false); pgStep(1); } else if (k === "ArrowLeft" || k === "PageUp"){ pgAuto(false); pgStep(-1); } else if (k === "a" || k === "A") pgAuto(!PG.auto); else if (k === "f" || k === "F"){ PG.show.querySelector('[data-pgs="fs"]').click(); } else return;
   ev.preventDefault(); ev.stopPropagation();
 }, true);
