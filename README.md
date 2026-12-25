@@ -138,3 +138,4 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - Hồ sơ hạng mục: tệp đang dùng có dòng "Đang hiển thị trên mô hình"; tỷ lệ tệp lệch hơn 4% so với kích thước backdrop trong kế hoạch ⇒ nêu hai con số để kiểm tra trước khi in. Chọn backdrop / standee / poster ⇒ phòng xoay về phía mặt in, bỏ chọn ⇒ về góc cũ.
   - Kho công khai: KHÔNG đưa tệp thiết kế thật, mã tệp Drive, ảnh bác sĩ vào đây; `tools/test-anh.cjs` tự vẽ ảnh thử.
   - Thử: `NODE_PATH=$(npm root -g) node tools/test-anh.cjs [chon,khit,doi,may]` (so màu từng điểm trên tấm in với tệp gốc).
+  - Câu chữ: "Đang tắc ở cổng" đổi thành "Chậm tiến độ" (thẻ sự kiện: "Chậm ở G3 · …"); chỉ đổi chữ hiển thị, cách tính giữ nguyên. Không dùng cách nói ví von trên giao diện.
