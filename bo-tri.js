@@ -82,11 +82,11 @@ export function tuXep(kind, f, p) {
   const cho = f.cho || Math.max(p.target || 0, p.people || 0, kind === "trienlam" ? 1 : 6);
   if (kind === "trienlam") return gianHang(f, cho);
   const m = f.m || 1, dv = cho > 260 ? Math.ceil(cho / 200) : 1, k = f.k || (kind === "workshop" ? "nhom" : "rap"), n = Math.ceil(cho / dv), led = f.led || [Math.min(4.4, 3 + n * .02), Math.min(2.5, 1.7 + n * .01)], bk = khoi({ k, n }), st = f.st === 0 ? null : f.st || [Math.max(led[0] + 1.4, 4.8), 2.2], sd = st ? st[1] : .5;
-  const inW = f.bdin && f.bd ? f.bd[0] + .8 : 0, W = f.r ? f.r[0] : Math.max(bk.w + 2.6, st ? st[0] + 2.4 : 0, led[0] + inW + 1.6, 8.4), ex = f.ex && f.ex[0] ? 1.7 : 0, nci = f.ci == null ? 1 : Math.min(f.ci, 4), D = f.r ? f.r[1] : Math.max(sd + 1.9 + bk.d + 1.3 + ex, 8.8 + 2.05 * Math.max(0, nci - 1)), zb = -D / 2, DO = [], ghe = [], x0 = m > 1 ? W + .3 : 0, tuong = [], cua = [], san = [], nen = [];
+  const inW = f.bdin && f.bd ? f.bd[0] + .9 : 0, W = f.r ? f.r[0] : Math.max(bk.w + 2.6, st ? st[0] + 2.4 : 0, led[0] + inW + 2.4, 8.4), ex = f.ex && f.ex[0] ? 1.7 : 0, nci = f.ci == null ? 1 : Math.min(f.ci, 4), D = f.r ? f.r[1] : Math.max(sd + 1.9 + bk.d + 1.3 + ex, 8.8 + 2.05 * Math.max(0, nci - 1)), zb = -D / 2, DO = [], ghe = [], x0 = m > 1 ? W + .3 : 0, tuong = [], cua = [], san = [], nen = [];
   for (let q = 0; q < m; q++) {
     const cx = q * x0; san.push([cx, 0, W, D, "phong"]); tuong.push([cx - W / 2, -D / 2, cx + W / 2, -D / 2], [cx - W / 2, -D / 2, cx - W / 2, D / 2], [cx - W / 2, D / 2, cx + W / 2, D / 2]);
     if (q === m - 1) { const zc = D / 2 - 1.9; tuong.push([cx + W / 2, -D / 2, cx + W / 2, zc - .8], [cx + W / 2, zc + .8, cx + W / 2, D / 2]); cua.push([cx + W / 2, zc, 1, 1.6]); }
-    const lx = inW ? cx + inW / 2 : cx; if (st) DO.push(["san", cx, zb + sd / 2 + .15, 0, { w: Math.min(inW ? led[0] + inW + .4 : st[0], W - 1), d: sd }]); DO.push(["led", lx, zb + .3, 0, { w: led[0], h: led[1], y: st ? .32 : 0 }]); if (inW) DO.push(["bd", lx - led[0] / 2 - .4 - f.bd[0] / 2, zb + .3, 0, { w: f.bd[0], h: f.bd[1], y: st ? .32 : 0 }]);
+    const lx = inW ? cx + inW / 2 : cx; if (st) DO.push(["san", cx, zb + sd / 2 + .15, 0, { w: Math.min(inW ? led[0] + inW + 1.4 : st[0], W - 1), d: sd }]); DO.push(["led", lx, zb + .3, 0, { w: led[0], h: led[1], y: st ? .32 : 0 }]); if (inW) DO.push(["bd", lx - led[0] / 2 - .9 - f.bd[0] / 2, zb + .3, 0, { w: f.bd[0], h: f.bd[1], y: st ? .32 : 0 }]);
     const cs = f.goc || -1, sw = st ? Math.min(st[0], W - 1) : led[0]; if (f.buc !== 0) DO.push(["buc", cx - cs * (sw / 2 - .55), zb + sd * .72, 0, { y: st ? .32 : 0 }]); else DO.push(["bcv", cx - cs * (sw / 2 - .6), zb + sd * .6, 0, { y: st ? .32 : 0 }]);
     if (f.ct) DO.push(["ct", cx + cs * Math.min(W / 2 - 1.3, sw / 2 + 1.1), zb + sd + .9, cs < 0 ? .5 : -.5, {}]);
     const zg = zb + sd + 1.75 + bk.d / 2; ghe.push({ k, n: m > 1 ? n : n, x: cx, z: Math.min(zg, D / 2 - ex - bk.d / 2 - .7), r: 0 });
@@ -114,7 +114,8 @@ function boSung(c) {
     return;
   }
   const bd = g("bd"), ci = c.do.filter(o => o.t === "ci"), tb = c.do.filter(o => o.t === "tb"), mn = tb.find(o => o.who === "MANI") || tb[0], sn = c.san.find(s => s[4] === "sanh") || c.san[0], led = g("led");
-  if (!co("sd")) { const L = [], n = clamp(c.sd || 2, 1, 6); if (bd) [-1, 1].forEach(q => L.push(doi(bd, q * (bd.w / 2 + .62), .35))); c.cua.forEach(q => { const o = { x: q[0], z: q[1], r: q[2] }; L.push(doi(o, -q[3] / 2 - .75, .4), doi(o, q[3] / 2 + .75, .4)); }); if (led) [-1, 1].forEach(q => L.push(doi(led, q * (led.w / 2 + 1.5), 2.6))); L.slice(0, n).forEach(p => them("sd", p)); }
+  if (!co("sd")) { const L = [], n = clamp(c.sd || 2, 1, 6); if (bd) [-1, 1].forEach(q => L.push(doi(bd, q * (bd.w / 2 + .62), .35))); c.cua.forEach(q => { const o = { x: q[0], z: q[1], r: q[2] }; L.push(doi(o, -q[3] / 2 - .75, .4), doi(o, q[3] / 2 + .75, .4)); }); if (led) [-1, 1].forEach(q => L.push(doi(led, q * (led.w / 2 + 1.5), 2.6))); const vuong = p => c.do.some(o => { if (o.t !== "led") return 0; const t = -o.r * Q, x = p[0] - o.x, z = p[1] - o.z; return Math.abs(x * Math.cos(t) + z * Math.sin(t)) < o.w / 2 + 1.35 && Math.abs(-x * Math.sin(t) + z * Math.cos(t)) < 1.2; });   /* không đứng trước loa và màn hình */
+    L.filter(p => !vuong(p)).slice(0, n).forEach(p => them("sd", p)); }
   if (!co("qr")) them("qr", ci[0] ? doi(ci[0], -2.1, .1) : [sn[0], sn[1], 0]); if (!co("qua")) { const l = ci[ci.length - 1]; them("qua", l ? doi(l, 1.75, 0) : [sn[0] + 1, sn[1], 0], { w: 1.2 }); }
   if (!co("fl")) them("fl", mn ? doi(mn, -1.42, 0) : [sn[0] - 1, sn[1], 0]); if (!co("po")) them("po", [sn[0] - sn[2] / 2 + 1, sn[1] + sn[3] / 2 - .9, 0]);
 }
