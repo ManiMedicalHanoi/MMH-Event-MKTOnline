@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v8.0).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.0).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,17 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.0 (26/12/2026) — CHẠY THỬ VỚI NGƯỜI 3D THẬT, HAI BUỔI CÓ DEMO VÀ THỰC HÀNH, TÙY CHỈNH THEO SỰ KIỆN** (người dùng: người trước giống nhau, có người đi xuyên tường, thiếu phần thực hành):
+  - **Người** `nguoi.js` + `nguoi/` (20 loại, khoảng 6 MB, tải khi bấm Chạy thử, điện thoại tải ảnh nhỏ): dựng từ Microsoft Rocketbox (giấy phép MIT, giữ tệp `nguoi/LICENSE`), mặt pha từ các mẫu Á Đông; bộ dựng ở `tools/nguoi/`.
+    Mỗi khung hình tính dáng 37 xương từng người trên máy, ghi vào một ảnh dữ liệu, vẽ hàng loạt theo 3 mức chi tiết. `cu-dong.js` = mỗi việc trong lịch ứng với đoạn cử động nào, tay đặt ở đâu, cầm gì; thêm việc mới thì thêm ở `nen` · `than` · `tay`.
+    Trang phục (người dùng chốt): **MMH toàn bộ vest đen, bảng tên MANI nền trắng chữ đen ở ngực áo**; bác sĩ mặc đồ công sở; nhà phân phối theo `DONGPHUC` (Nam Dũng áo vàng quần đen) hoặc màu người dùng đặt. Không ai khác được mặc vest đen có bảng tên.
+  - **Đường đi**: tường là số 0 tuyệt đối trong `luoi()`, chỉ qua được ở chỗ có cửa; bảng khoảng cách phải là số 64 bit (32 bit làm vài đích "không tới được" ⇒ đi thẳng xuyên tường). Không có thang máy thì sảnh có cửa kính "Lối vào". Cửa nhà vệ sinh mở cánh.
+  - **Hai buổi** (`kb80` tạo phần `trua` · `demo` · `hoi2` · `hanh` khi sự kiện là workshop hoặc chương trình có thực hành / demo; hội thảo thường vẫn một buổi): khách đi ăn trưa ⇒ nhân viên MMH bày bộ thực hành, máy, bàn demo có camera (`chuanBi`), phòng chỉ có ghế thì cất bớt dãy ghế và kê bàn
+    ⇒ khoảng một nửa khách quay lại ⇒ thầy thao tác mẫu, màn hình chiếu hình từng bước (`thuc-hanh.js` ▸ `veHinh`, 7 nhóm sản phẩm) và **hình trực tiếp từ camera** (`dungPip`, không có trên điện thoại) ⇒ hỏi đáp ⇒ thầy đi hướng dẫn từng người. Chương trình ghi thực hành trước 11:30 thì không nghỉ trưa, bày trong giờ tea break.
+    Hình các bước là minh họa thao tác chung, không ghi thông số, không thay hướng dẫn sử dụng của hãng.
+  - **Tùy chỉnh** (nút trên thanh điều khiển, `tuy90`): số khách, nhân viên MMH, nhà phân phối (tên, số người, màu áo quần), có demo và thực hành hay không, phần khách ở lại. Người có quyền sửa sự kiện thì lưu trong bố trí (`ca[i].kb`), người khác chỉ đổi trên máy mình.
+  - Bỏ cảnh cầm bìa điền phiếu: khách ký nhanh tại bàn check-in, đọc tài liệu, cầm sản phẩm lên xem rồi hỏi.
+  - Thử: `tools/test-v80.cjs cua,hanh,tuy` (tường và bàn ghế ở 5 sự kiện mẫu; hai buổi; tùy chỉnh máy tính + điện thoại).
 - **v8.0 (26/12/2026) — CHẠY THỬ SỰ KIỆN · TUYỂN SINH THEO NGƯỜI MỜI · SẢN PHẨM TRƯNG BÀY** (khối `/* v80 */` trong `index.html`; máy chủ Event Hub 2.8 `MKT_EventHubTuyen.gs`).
   - **Chạy thử sự kiện** (`dien.js`; nút vàng ở màn mở đầu và ở tab Mô phỏng 3D). Chưa bấm thì phòng không có người, chỉ có hình (nút hình người = xem người MMH đã xếp vị trí). Bấm thì dấu tích, nhãn tên, lịch ẩn hết, chỉ còn biểu tượng trên đầu (tiền, túi cói, mã QR, điện thoại chụp, dấu hỏi, đi vệ sinh).
     Kịch bản: phòng tối, nhân viên ra thang máy, bật đèn, dựng đồ ⇒ khách tới lần lượt, xếp hàng check-in, ký phiếu (cận cảnh), vài khách không ký ⇒ báo cáo (trang bài giảng trên màn hình, tua nhanh giữa chừng, có người đi vệ sinh) ⇒ hỏi đáp ⇒ tea break (trao đổi, mua hàng, quét QR làm khảo sát, nhận túi cói, số túi giảm dần) ⇒ thực hành ⇒ khách về ⇒ cúi chào, thu dọn, tắt đèn. Triển lãm có kịch bản riêng; sự kiện trực tuyến không có nút.

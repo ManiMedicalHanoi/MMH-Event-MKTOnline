@@ -149,7 +149,7 @@ function moVo(c) {
 }
 /* phương án đang hiện (kết quả của boTri) ⇒ dạng lưu của bản vẽ. Phòng chữ nhật thì giữ kích thước để sửa được; mặt bằng theo bản vẽ riêng thì giữ nguyên tường */
 export function rutGon(c) {
-  const P = c.san.filter(s => s[4] === "phong"), S = c.san.filter(s => s[4] === "sanh"), vat = c.do.map(({ t, x, z, r, id, ...m }) => [t, r2(x), r2(z), r2(r || 0), m]), ghe = c.ghe.map(({ k, n, x, z, r, id, ...m }) => [k, n, r2(x), r2(z), r2(r || 0), m]), o = { n: c.n || "", dv: c.dv || 1, ...(c.mau ? { mau: c.mau } : {}) };
+  const P = c.san.filter(s => s[4] === "phong"), S = c.san.filter(s => s[4] === "sanh"), vat = c.do.map(({ t, x, z, r, id, ...m }) => [t, r2(x), r2(z), r2(r || 0), m]), ghe = c.ghe.map(({ k, n, x, z, r, id, ...m }) => [k, n, r2(x), r2(z), r2(r || 0), m]), o = { n: c.n || "", dv: c.dv || 1, ...(c.mau ? { mau: c.mau } : {}), ...(c.kb ? { kb: c.kb } : {}) };
   let vo = c.vo || null; if (!vo && !c.map && !c.khung) { if (!P.length && S.length === 1 && c.san.length === 1 && !c.tuong.length) vo = { W: r2(S[0][2]), D: r2(S[0][3]), gian: 1 }; else if (P.length === 1 && !P[0][0] && !P[0][1] && S.length < 2 && c.tuong.length === 5 && c.cua.length === 1) vo = { W: r2(P[0][2]), D: r2(P[0][3]), LW: S[0] ? r2(S[0][2]) : 0, LD: S[0] ? r2(S[0][3]) : 0, cz: r2(c.cua[0][1]) }; }
   if (vo) return { ...o, vo: { ...vo }, vat, ghe }; const { san, tuong, cua, nen, khung, map, dung, yaw, pitch, h } = c; return JSON.parse(JSON.stringify({ ...o, du: 1, san, tuong, cua, nen, khung, map, dung, yaw, pitch, h, do: vat, ghe: c.ghe.map(({ id, ...g }) => g) }));
 }
