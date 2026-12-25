@@ -152,9 +152,32 @@ export function mau(key, cho, f = {}) {
   const n = cho || MAU[key][2], fair = key === "gh", c = tuXep(fair ? "trienlam" : "hoithao", fair ? { ...f, cho: n } : { ...DAY, ...f, k: key, cho: n, ct: key === "u" ? 0 : 1 }, { target: n }); c.do = c.do.map(o => ({ t: o[0], x: o[1], z: o[2], r: o[3] || 0, ...(o[4] || {}) })); themDay(c); boSung(c); return rutGon(c);
 }
 
+/* ───────── v7.0: NGƯỜI MMH Ở VỊ TRÍ CÔNG VIỆC + MẪU THẬT CHO TỪNG TẤM IN ─────────
+   Vật "ng": n tên hiện trên nhãn, v vị trí công việc, x2 = 1 người của đơn vị khác. Tấm in (sd, po, bd, led): m = mã mẫu trong kho. L.ng = 1: danh sách người đã được chỉnh trong bản vẽ, không tự xếp thêm. */
+/* vị trí công việc: [tên, mẫu nhận trong phần phân công của file kế hoạch, loại vật đứng cạnh] */
+export const VTRI = [["MC", /\bmc\b|dan chuong trinh/, "san"], ["Check-in", /check ?-? ?in|le tan|phat (the|tai lieu)|bang ten/, "ci"], ["Kỹ thuật", /ky thuat|am thanh|anh sang|\bled\b|\bslide|zoom|livestream|may chieu/, "kt"], ["Chụp ảnh", /chup|quay (phim|video)|\bstory\b|media|hinh anh/, "mq"], ["Quà tặng", /\bqua\b|qua tang|khao sat|survey/, "qua"], ["Trưng bày", /trung bay|ban hang|tu van|gian hang|booth|gioi thieu san pham|\bsales?\b/, "tb"], ["Hướng dẫn thực hành", /thuc hanh|hands ?on|demo|ho tro hoc vien/, "g"], ["Đón khách", /don khach|don (bcv|bac si|dai bieu)|chi dan|huong dan khach/, "cua"], ["Tea break", /tea ?break|tiec|hau can/, "tea"], ["Điều phối", /dieu phoi|quan ly|phu trach chung|xu ly phat sinh|support|ho tro|giam sat/, "lp"]];
+export const viTri = s => { const x = nz(s); return (VTRI.find(v => v[1].test(x)) || [""])[0]; };
+/* chỗ đứng: cạnh đúng vật của vị trí đó, nhìn ra phía khách; nhiều người cùng chỗ thì đứng cách nhau 0,75 m */
+export function choDung(c, v, co = []) {
+  const k = (VTRI.find(x => x[0] === v) || VTRI[9])[2], g = t => c.do.filter(o => o.t === t), sn = c.san.find(s => s[4] === "sanh"), ph = c.san.find(s => s[4] === "phong") || c.san[0], gh = g("gh")[0], O = [], tai = (o, L) => o && L.forEach(p => O.push(doi(o, p[0], p[1], p[2] || 0)));
+  if (gh) tai(gh, [[-gh.w * .22, gh.d / 2 + .55], [gh.w * .3, gh.d / 2 + .6], [gh.w * .05, gh.d / 2 + .95], [-gh.w * .42, gh.d / 2 + .9], [0, -.1]]);
+  else if (k === "san") { const s = g("san")[0] || g("led")[0]; tai(s, [[-(s ? s.w || 3 : 3) / 2 - .55, (s && s.d || .6) / 2 - .2], [(s ? s.w || 3 : 3) / 2 + .55, (s && s.d || .6) / 2 - .2]]); }
+  else if (k === "ci") g("ci").forEach(o => tai(o, [[-.42, -.74], [.4, -.74]])); else if (k === "tb") g("tb").sort((a, b) => (b.who === "MANI") - (a.who === "MANI")).forEach(o => tai(o, [[-.45, -.72], [.45, -.72]]));
+  else if (k === "qua") g("qua").forEach(o => tai(o, [[0, -.68], [.75, -.68]])); else if (k === "kt") g("kt").forEach(o => tai(o, [[1.3, -.35], [-1.3, -.35]])); else if (k === "mq") g("mq").forEach(o => tai(o, [[.62, -.35], [-.7, -.35]])); else if (k === "tea") g("tea").forEach(o => tai(o, [[-1.95, 0], [1.95, 0]]));
+  else if (k === "cua") c.cua.forEach(q => tai({ x: q[0], z: q[1], r: q[2] }, [[-q[3] / 2 - .35, 1.05], [q[3] / 2 + .35, 1.05]]));
+  if (!gh && /^(g|lp|mq|kt)$/.test(k) && ph) { const X = ph[2] / 2 - .55, Z = ph[3] / 2; [[X, -Z * .1], [-X, -Z * .1], [X, Z * .3], [-X, Z * .3], [-X, -Z * .45]].forEach(p => O.push([ph[0] + p[0], ph[1] + p[1], p[0] > 0 ? 3 : 1])); }
+  const n = sn || ph; if (n) for (let i = 0; i < 8; i++) O.push([n[0] - n[2] / 2 + 1.2 + (i % 4) * .8, n[1] + n[3] / 2 - 1.5 - Math.floor(i / 4) * .8, 0]);
+  const L = c.do.filter(o => o.t === "ng").concat(co), W = c.san.filter(s => s[4] !== "duong"), vua = p => W.some(s => Math.abs(p[0] - s[0]) < s[2] / 2 - .2 && Math.abs(p[1] - s[1]) < s[3] / 2 - .2) && L.every(q => Math.hypot(q.x - p[0], q.z - p[1]) > .68), p = O.find(vua) || O[0] || [0, 0, 0];
+  return { x: r2(p[0]), z: r2(p[1]), r: r2(((p[2] || 0) % 4 + 4) % 4) };
+}
+/* q: { n tên hiện, viec chữ phân công trong file kế hoạch, v tên vị trí ghi sẵn, o vị trí đứng nếu khác v, x2 } */
+const xepNguoi = (c, ng) => ng.slice(0, 14).forEach(q => { const v = q.v || viTri(q.viec) || "Hỗ trợ"; c.do.push({ t: "ng", ...choDung(c, q.o || v), n: q.n, v, ...(q.x2 ? { x2: 1 } : {}) }); });
+/* mẫu: { sd: [mã…], po: […], bd: […], led: […] } theo thứ tự ưu tiên của sự kiện; tấm đã chọn mẫu (kể cả chọn "chưa có mẫu" = "") thì giữ nguyên */
+function ganMau(c, M) { Object.keys(M).forEach(t => { const L = c.do.filter(o => o.t === t && !(t === "bd" && o.gh)), da = L.filter(o => o.m).map(o => o.m), con = M[t].filter(m => !da.includes(m)); let i = 0; L.forEach(o => { if (o.m == null && (t === "sd" ? con[i] : M[t][0])) o.m = t === "sd" ? con[i++] : M[t][0]; }); }); }
+
 /* ───────── ghép: bố trí đã lưu / file kế hoạch / mặc định ⇒ danh sách phương án (mỗi buổi một phương án) ───────── */
 export function boTri(p) {
-  const L = p.luu, plan = docKeHoach(p); let ca, src = Object.keys(plan.co).length ? "kh" : "md", F = plan.F;
+  const L = p.luu, plan = docKeHoach(p); if (p.coBd) plan.F.forEach(f => { if (f.bd == null) f.bd = p.coBd; }); let ca, src = Object.keys(plan.co).length ? "kh" : "md", F = plan.F;
   const day = !L && p.day && src === "md" && p.kind !== "trienlam"; if (day) F = F.map(f => ({ ...DAY, ...f }));
   if (L && L.ca) { ca = JSON.parse(JSON.stringify(L.ca)).map(moVo); src = "luu"; } else { if (L && L.f) { F = L.f.map((f, i) => ({ ...(F[i] || F[0]), ...f })); src = "luu"; } ca = F.map(f => tuXep(p.kind, f, p)); }
   ca.forEach((c, i) => {
@@ -162,6 +185,7 @@ export function boTri(p) {
     const h0 = c.do.find(o => o.t === "gh"), p0 = h0 && [h0.x, h0.z]; ma(); dat(c.do); if (h0 && c.dung) { const x = h0.x - p0[0], z = h0.z - p0[1]; c.dung = { ...c.dung, v: c.dung.v.map(q => [q[0] + x, q[1] + z, q[2] + x, q[3] + z]) }; } if (day) themDay(c); if (!c.du) boSung(c); ma(); c.ghe = (c.ghe || []).map((g, j) => ({ ...g, id: "g" + j }));
     dat(c.do); dat(c.ghe);
   });
+  ca.forEach(c => { if (p.mauIn) ganMau(c, p.mauIn); if (p.ng && p.ng.length && !(L && L.ng) && !c.do.some(o => o.t === "ng")) { xepNguoi(c, p.ng); c.do.filter(o => o.t === "ng").forEach((o, j) => { o.id = "ng" + j; }); } });
   return { ca, src, co: plan.co, F };
 }
 /* mã lưu trong đường dẫn */

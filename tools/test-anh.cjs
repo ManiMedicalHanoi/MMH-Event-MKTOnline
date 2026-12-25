@@ -19,7 +19,7 @@ async function open(o = {}) {
   await p.goto(BASE + '/index.html?demo=1#home'); await p.waitForFunction(() => window.EH_X && EH_X('PG').api && EH_X('PG').api.cur() && (EH_X('PG').api.stage.dead || EH_X('PG').api.stage.info()), null, { timeout: 40000 });
   await p.evaluate(() => { const A = EH_X('PG').api; window.PH = A; window.GOC = JSON.parse(JSON.stringify(A.list())); if (A.stage.dead) return; A.stage.manual = true;
     /* đặt tệp cho từng hạng mục của 1 sự kiện mẫu rồi đưa vào phòng như khi có dữ liệu mới */
-    window.dat = (id, F, st, them) => { const d = JSON.parse(JSON.stringify(GOC.find(x => x.id === id))); d.items.forEach(x => { if (F) x.files = F[x.k] || []; if (st && st[x.k]) x.st = st[x.k]; }); Object.assign(d, them || {}); A.update([d], id); A.stage.settle(); };
+    window.dat = (id, F, st, them) => { const d = JSON.parse(JSON.stringify(GOC.find(x => x.id === id))); if (d.bt) delete d.bt.mauIn;   /* nhóm này thử tệp nộp vào công việc; mẫu trong kho thử ở test-v70.cjs */ d.items.forEach(x => { if (F) x.files = F[x.k] || []; if (st && st[x.k]) x.st = st[x.k]; }); Object.assign(d, them || {}); A.update([d], id); A.stage.settle(); };
     window.f = (name, img, o) => Object.assign({ id: name, name, url: 'https://example.com/' + name, img, note: '', by: 'Lan', at: '20/12' }, o || {}); });
   p.done = async g => { ok(g, 'không lỗi console', !p.errs.length, p.errs.slice(0, 3)); await c.close(); }; return p;
 }
