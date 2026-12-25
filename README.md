@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v4.5).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.0).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,17 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v6.0 (25/12/2026) — theo dõi, lập kế hoạch, toàn cảnh** (người dùng: rà soát toàn bộ kết nối dữ liệu, cách truy xuất, trực quan, tính năng, UI / UX; "tham khảo visualization của skill mmh-ppt-layout"). CSS khối `v60-css`, mã nằm giữa 2 dòng `v6.0 (25/12/2026) — THEO DÕI` và `hết v6.0` trong khối `eh-js`; máy chủ Event Hub v2.6 `MKT_EventHubV6.gs`.
+  - **Tiến độ tính theo bằng chứng** (`pulse6(e)`): 7 luồng Kế hoạch · Tuyển sinh · Ấn phẩm · Truyền thông · Hậu cần · Tổ chức · Báo cáo, mỗi luồng gộp việc đã xác nhận + file nguồn (file kế hoạch, MKT Offline, ORDER REPORT, EVENT REPORT, checklist, số đăng ký, CUSTOMER LIST).
+    Trạng thái: Hoàn thành · Đang thực hiện · Trễ hạn · Cần cập nhật (đã tới kỳ mà nguồn chưa có) · Chưa tới kỳ. **Việc sinh theo mẫu chưa ai động tới (`isTpl`) không tính trễ**, có nút Rà soát nhanh. 5 cổng (`gates`) dùng cùng bằng chứng, PHẢI giống `ehgGates_` + `ehGateEvid_` của máy chủ.
+  - **Tổng quan** (`vBoard`): 1 bảng mọi sự kiện (dải thời gian 4 tháng, 7 luồng, việc kế tiếp), 6 bộ lọc có số; dưới là 14 ngày tới + Cần xử lý trước. Mô phỏng phòng 3D ở đây mặc định ẩn (`eh_sb60on`).
+  - **Trang sự kiện** (`vEvent`): tab đầu Tổng quan = tiến độ theo thời gian (ấn phẩm, bài đăng, việc, đường đăng ký, 5 cổng trên cùng một trục ngày), 7 khối luồng, việc kế tiếp, đội, thông tin. Link thẳng `#ev-<id>/s-<plan|reg|art|post|logi|day|rep>`; `?bt=…#ev-<id>` mở tab Mô phỏng 3D.
+  - **Kế hoạch** (`#plan`): 12 tháng × sản phẩm / loại / nơi / Owner, sự kiện chưa có việc, bản đồ nổi 34 tỉnh (`phim/tinh34.json`, có Hoàng Sa, Trường Sa), tuần dồn việc, tháng trống.
+  - **Kiểm tra dữ liệu** (`#clean`): bản ghi trùng (sự kiện đổi tên / đổi ngày ở file MKT Offline để lại bản cũ — app hiển thị gộp sẵn bằng `dup6`), nối sai dòng, lệch ngày, thiếu mục tiêu. **Gộp** (`event.merge`) và **Tách lại** (`event.unmerge`), chỉ quản lý.
+  - **Trình chiếu kế hoạch** (`#film`, nút ở Tổng quan / trang sự kiện / Báo cáo): `filmYear6` / `filmEv6` dựng danh sách cảnh từ số đang có ⇒ `phim.html` + `phim/dongco.js` (10 kiểu cảnh 3D lấy từ skill mmh-ppt-layout, phông Aptos, three.js ở `lib3/`), nhận dữ liệu qua `postMessage`, không gọi mạng. `#show` = trình chiếu phòng 3D như cũ.
+  - **Không mất thao tác** (`OB`, localStorage `eh_ob1`): lệnh ghi có sổ chờ trên máy, mất mạng ⇒ tự gửi lại cùng `rid`, mở lại app ⇒ gửi nốt (≤ 12 giờ); tải ngầm không đè trạng thái vừa đổi; lệnh ghi / đọc có hạn giờ; qua ngày mới app tự tính lại hôm nay.
+  - **Tải nhẹ**: gửi `since` (dấu nội dung) + `fmt: 2`; máy chủ báo `same` ⇒ không tải lại. Máy chủ cũ không hiểu 2 trường này ⇒ app chạy như trước. Riêng `task.bulk`, `event.merge`, `event.unmerge` cần máy chủ v2.6 ⇒ **gộp máy chủ trước, app sau**.
+  - Thử: `NODE_PATH=$(npm root -g) node tools/test-v6.cjs [xem,so,viec,ghi,phim]`; các bộ cũ (`test-v5`, `test-phong`, `test-bo-tri`, `test-anh`) đã sửa theo bố cục mới. Service worker `ehapp-v60`.
 - **v5.0 (24/12/2026) — trực quan** (người dùng: "phần visualization cần ấn tượng, nhìn rõ hơn, dễ hơn; giữ nguyên các kết nối cốt lõi và luồng làm việc"). Chỉ đổi cách hiện: không thêm lệnh gọi máy chủ, không đổi quyền, cách ghi, backend.
   - **Một quy ước chung**: 1 chấm = 1 việc, cùng bộ màu ở mọi màn (`v5St`: Xong `#2C4A5E` · Chờ duyệt `#8DBBDC` · Đang làm `#4F7FA6` · Pending `#D9BE72` · Trễ hạn `#C0452F` · Chưa làm `#D5DFE8`). Rê xem tên, bấm mở việc (`dots5`).
   - **Tổng quan**: 4 số thành bộ lọc gắn vào bảng, thanh đóng sự kiện / MKT Online / quy trình xuống dưới bảng. **Thẻ sự kiện**: ngày lớn, D−n, chấm việc, 5 cổng, tuyển sinh. **Trang sự kiện**: "Đường đi của sự kiện" (việc theo ngày đến hạn, 5 cổng, hôm nay).
