@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.0).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.1).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,14 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v6.1 (25/12/2026) — mở app là khung 3D phủ kín màn hình** (người dùng: "mở ra thấy full màn hình dựng 3D real, sắc nét… click and view để show, chuyển view các event, calendar nho nhỏ bấm vào lại phóng to, hiển thị % completed từng event"; "giữ lưu đồ", "biểu tượng hình khối tiến độ khó hình dung, sửa lại luôn"). CSS `v61-css`, mã giữa `/* ═════ v6.1` và `/* hết v6.1 */` (`HM`, `hm*`), hình ở `phong.js` + `vat3d.js`.
+  - **Khung mở app `.hm`** (chỉ ở Tổng quan, một khung vẽ dùng lại suốt phiên): sự kiện gần nhất, D−n, % hoàn thành, nút Rà soát · Mở trang sự kiện, góc nhìn (Toàn cảnh · Hội trường · Sảnh đón khách; triển lãm: Gian hàng MANI · Toàn khu), **lưu đồ 7 phần** (`hmLuuDo`), hàng thẻ sự kiện kèm %, lịch nhỏ bấm phóng to (tháng / cả năm). Chạm vật trong phòng ⇒ hồ sơ của vật. Phím ← → đổi sự kiện, Esc đóng.
+  - **% hoàn thành dùng MỘT cách tính ở mọi nơi**: `read6(P)` ⇒ `{n, m, pc}` (số mục đã xong / tổng số mục của các phần đã tới kỳ). Không tính riêng ở màn nào khác.
+  - **Tình trạng bằng chất liệu** (thay khung nét đứt, thanh vạch, bình nước): đủ màu = đã xong, hiện một nửa = đang làm, trong suốt = chưa có, viền sàn đỏ = trễ hạn (`KINH`, `VIEN`, `chat()`, `vienSan()`). Nút tiến độ `nut61` = biểu tượng của phần việc + vòng % + dấu (tích / chấm than / chấm hỏi).
+  - **Ảnh nét khi đứng yên** (`mot`, `netRa`): khung hình dừng ⇒ vẽ nhiều lớp lệch dưới 1 điểm ảnh, đèn đổi chỗ nhẹ, lấy trung bình; chạm vào là quay lại vẽ thường. Trang vẽ lại mà dữ liệu không đổi ⇒ `api.hien()` hiện lại đúng ảnh cũ.
+  - **Tốc độ**: khách và ghế dùng bản nhẹ (`nguoi(1)`, `ghe(1)`, khoảng 1/3 số mặt), ghế trống không vẽ người, bóng đổ chỉ tính lại khi có vật đổi (`wake`), xoay góc nhìn thì dùng lại (`tiep`). Thêm vật mới: đổi vật ⇒ gọi `wake()`, chỉ đổi máy quay ⇒ `tiep()`.
+  - Tắt mô phỏng khi mở app: nút cuối trang (`eh_hm61off`). Không có WebGL ⇒ `.hm.no3`, mọi con số và thao tác vẫn dùng được. `eh_sb60on = 1` (khung `.pg` cũ ở Tổng quan) và `window.EH_NET` (số lớp ảnh) chỉ dành cho kiểm thử.
+  - Kiểm thử: `NODE_PATH=$(npm root -g) node tools/test-v61.cjs [mo,doi,phan,co1,co2,hong]`.
 - **v6.0 (25/12/2026) — theo dõi, lập kế hoạch, toàn cảnh** (người dùng: rà soát toàn bộ kết nối dữ liệu, cách truy xuất, trực quan, tính năng, UI / UX; "tham khảo visualization của skill mmh-ppt-layout"). CSS khối `v60-css`, mã nằm giữa 2 dòng `v6.0 (25/12/2026) — THEO DÕI` và `hết v6.0` trong khối `eh-js`; máy chủ Event Hub v2.6 `MKT_EventHubV6.gs`.
   - **Tiến độ tính theo bằng chứng** (`pulse6(e)`): 7 luồng Kế hoạch · Tuyển sinh · Ấn phẩm · Truyền thông · Hậu cần · Tổ chức · Báo cáo, mỗi luồng gộp việc đã xác nhận + file nguồn (file kế hoạch, MKT Offline, ORDER REPORT, EVENT REPORT, checklist, số đăng ký, CUSTOMER LIST).
     Trạng thái: Hoàn thành · Đang thực hiện · Trễ hạn · Cần cập nhật (đã tới kỳ mà nguồn chưa có) · Chưa tới kỳ. **Việc sinh theo mẫu chưa ai động tới (`isTpl`) không tính trễ**, có nút Rà soát nhanh. 5 cổng (`gates`) dùng cùng bằng chứng, PHẢI giống `ehgGates_` + `ehGateEvid_` của máy chủ.

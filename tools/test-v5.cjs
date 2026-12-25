@@ -16,7 +16,7 @@ let B, BASE;
 async function open(hash, o = {}) {
   const c = await (o.browser || B).newContext(Object.assign({ viewport: { width: 1440, height: 900 } }, o.ctx || {}));
   await c.route(u => !u.href.startsWith(BASE) && !/^(data|blob):/.test(u.href), r => r.abort());
-  await c.addInitScript(([d, big]) => { window.EH_TODAY = d; try { localStorage.setItem('eh_m41', '1'); } catch (e) {} if (big) window.__BIG = 1; }, [DAY, !!o.big]);
+  await c.addInitScript(([d, big]) => { window.EH_TODAY = d; window.EH_NET = 1; try { localStorage.setItem('eh_m41', '1'); } catch (e) {} if (big) window.__BIG = 1; }, [DAY, !!o.big]);
   if (o.init) await c.addInitScript(o.init);
   const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::ERR/.test(m.text())) p.errs.push(m.text()); });
   await p.goto(BASE + '/index.html' + (o.q === undefined ? '?demo=1' : o.q) + (hash ? '#' + hash : '')); if (o.q === undefined || /demo/.test(o.q)) await p.waitForFunction(() => window.EH && EH.S.D && document.querySelector('#app main'), null, { timeout: 20000 });
