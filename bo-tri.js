@@ -122,10 +122,16 @@ function boSung(c) {
 
 /* ───────── v6.2: BẢN VẼ TỰ DỰNG (ban-ve.js). vo = kích thước phòng và sảnh; mọi hạng mục ghi rõ vị trí nên không tự bổ sung gì thêm (du = 1).
    Lưu gọn: { v:1, ca:[{ n, dv, vo:{W,D,LW,LD,cz} hoặc {W,D,gian:1}, vat:[[loại,x,z,góc,{…}]], ghe:[[kiểu,số chỗ,x,z,góc,{…}]] }] } ───────── */
+/* vo.cua = [[tường, cách góc, rộng], …]. Tường (nhìn về sân khấu): p phải · t trái · s cuối phòng · d phía sân khấu. Cách góc = mét tới giữa cửa, đo từ góc phía sân khấu (tường bên) hoặc từ góc trái (hai tường ngang).
+   vo.ben = sảnh ở phía nào: p (mặc định) · t · s. LW luôn là chiều ngang, LD chiều dọc của sảnh trên bản vẽ. Bố trí lưu trước v6.4 chỉ có cz (một cửa ở tường phải) */
+export const cuaVo = v => v.gian ? [] : v.cua || [["p", r2((v.cz == null ? v.D / 2 - 1.9 : v.cz) + v.D / 2), 1.6]];
+export const daiTuong = (v, b) => b === "p" || b === "t" ? v.D : v.W;
+export function choCua(v, [b, p, w]) { const X = v.W / 2, Z = v.D / 2, L = daiTuong(v, b), q = clamp(p, Math.min(w / 2 + .1, L / 2), Math.max(L - w / 2 - .1, L / 2)); return b === "p" ? [X, r2(q - Z), 1, w] : b === "t" ? [-X, r2(q - Z), 3, w] : b === "s" ? [r2(q - X), Z, 0, w] : [r2(q - X), -Z, 2, w]; }
 export function dungVo(v) {
-  const { W, D, LW = 0, LD = 0 } = v, X = W / 2, Z = D / 2; if (v.gian) return { san: [[0, 0, W, D, "sanh"]], tuong: [], cua: [], nen: [] };
-  const zc = clamp(v.cz == null ? Z - 1.9 : v.cz, -Z + .9, Z - .9), san = [[0, 0, W, D, "phong"]], nen = []; if (LW) { san.push([X + LW / 2 + .02, -Z + LD / 2, LW, LD, "sanh"]); nen.push(["Sảnh đón khách", X + LW / 2, -Z + LD - 2.9, .5]); }
-  return { san, tuong: [[-X, -Z, X, -Z], [-X, -Z, -X, Z], [-X, Z, X, Z], [X, -Z, X, zc - .8], [X, zc + .8, X, Z]], cua: [[X, zc, 1, 1.6]], nen };
+  const { W, D, LW = 0, LD = 0, ben = "p" } = v, X = W / 2, Z = D / 2; if (v.gian) return { san: [[0, 0, W, D, "sanh"]], tuong: [], cua: [], nen: [] };
+  const san = [[0, 0, W, D, "phong"]], nen = [], cua = cuaVo(v).map(q => choCua(v, q)), tuong = []; if (LW) { const x = ben === "t" ? -X - LW / 2 - .02 : ben === "s" ? X - LW / 2 : X + LW / 2 + .02, z = ben === "s" ? Z + LD / 2 + .02 : -Z + LD / 2; san.push([x, z, LW, LD, "sanh"]); nen.push(["Sảnh đón khách", ben === "s" ? x : r2(x - .02), ben === "s" ? z + LD * .1 : -Z + LD - 2.9, .5]); }
+  [["d", -X, -Z, 1, 0], ["t", -X, -Z, 0, 1], ["s", -X, Z, 1, 0], ["p", X, -Z, 0, 1]].forEach(([b, x, z, dx, dz]) => { const L = daiTuong(v, b), r = { p: 1, t: 3, s: 0, d: 2 }[b]; let a = 0; const doan = (u, w) => { if (w - u > .05) tuong.push([r2(x + dx * u), r2(z + dz * u), r2(x + dx * w), r2(z + dz * w)]); }; cua.filter(q => q[2] === r).map(q => { const p = dx ? q[0] + X : q[1] + Z; return [p - q[3] / 2, p + q[3] / 2]; }).sort((m, n) => m[0] - n[0]).forEach(q => { doan(a, q[0]); a = Math.max(a, q[1]); }); doan(a, L); });
+  return { san, tuong, cua, nen };
 }
 function moVo(c) {
   if (!c.vo) return c; const { vat = [], ghe = [], vo, ...m } = c, o = { ...m, vo, ...dungVo(vo), du: 1, dv: c.dv || 1, do: vat, ghe: ghe.map(g => ({ ...(g[5] || {}), k: g[0], n: g[1], x: g[2], z: g[3], r: g[4] || 0 })), khung: null };
@@ -167,6 +173,7 @@ export function moTa(b, i) {
   const c = b.ca[i] || b.ca[0], f = b.F[i] || b.F[0] || {}, g = c.ghe, t = q => c.do.filter(o => o.t === q && !o.gh), by = {}, S = g.reduce((a, x) => a + khoi(x).S.length, 0) * (c.dv || 1), phong = c.san.filter(s => s[4] === "phong"), o = [];
   const uoc = q => b.src === "luu" || b.co[q] ? "" : " (tạm tính)"; if (g.length) o.push(["Kiểu xếp bàn ghế", [...new Set(g.map(x => KIEU[x.k]))].join(", ") + (g.length > 1 ? `, ${g.length} khu` : "") + uoc("k")], ["Số chỗ", S + " chỗ" + uoc("cho")]);
   if (phong.length && (b.src === "luu" || f.r)) o.push(["Kích thước phòng", phong.map(s => kt([s[2], s[3]])).join(" và ")]);
+  if (b.src === "luu" && c.vo && !c.vo.gian) { if (c.vo.LW) o.push(["Sảnh đón khách", kt([c.vo.LW, c.vo.LD])]); o.push(["Cửa ra vào", c.cua.length ? c.cua.length + " cửa, rộng " + [...new Set(c.cua.map(q => String(q[3]).replace(".", ",") + " m"))].join(", ") : "chưa có"]); }
   if (t("san")[0] && (b.src === "luu" || f.st)) o.push(["Sân khấu", kt([t("san")[0].w, t("san")[0].d])]); if (t("led").length && (b.src === "luu" || f.led)) o.push(["Màn hình LED", t("led").map(x => kt([x.w, x.h])).join(", ")]);
   if (t("bd")[0] && (b.src === "luu" || f.bd)) o.push(["Backdrop", kt([t("bd")[0].w, t("bd")[0].h])]); if (t("ci").length && !uoc("ci")) o.push(["Bàn check-in", t("ci").length + " bàn"]);
   t("tb").forEach(x => { by[x.who || "Chưa ghi đơn vị"] = (by[x.who || "Chưa ghi đơn vị"] || 0) + 1; }); if (t("tb").length && !uoc("ban")) o.push(["Bàn trưng bày", Object.keys(by).map(k => k + " " + by[k] + " bàn").join(", ")]);
