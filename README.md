@@ -116,6 +116,8 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
     Thứ tự tự chọn mẫu cho từng tấm: mẫu người dùng chọn ⇒ ảnh trong thư mục sự kiện (`D.ea`) ⇒ tệp đã nộp ở việc ⇒ standee theo checklist / sản phẩm ⇒ Mani. `m: ""` = chủ động in tên sự kiện (khác với không có `m` = tự lấy).
   - **Nhân sự** (vật `ng`, thẻ "Nhân sự"): tự xếp theo phân công trong file kế hoạch vào MC, Check-in, Hỗ trợ, Trưng bày, Chụp ảnh, Quà tặng… (`nguoi70`, `VTRI` ở `bo-tri.js`); thêm, bỏ, kéo, đổi vị trí. Nút hình người trên màn mở đầu bật / tắt tên.
   - **Ảnh** (`anh70`): thử ảnh thu nhỏ của Google Drive trước, không được thì xin máy chủ `ehAnh` (≤ 6 ảnh / lượt), nhớ trên máy 14 ngày (Cache `eh-anh70`).
+  - **Tệp in khổ lớn** (backdrop 5 m, standee xuất PNG 200 đến 500 triệu điểm ảnh): Google Drive không tạo ảnh xem trước ⇒ máy chủ trả `lon {mã: cỡ tệp}` ⇒ `to70`: máy tính đầu tiên tải tệp gốc theo khúc, `thu-nho.js` (Worker) giải nén và thu nhỏ từng hàng (505 triệu điểm ảnh khoảng 5 giây), gửi lại bản nhỏ cho máy chủ cất ⇒ máy khác và điện thoại xem ngay.
+    Thử: `node tools/test-thu-nho.cjs`, trọn vòng `node tools/test-vong.cjs lon`.
   - **Lưu bố trí** = link `…/#ev-<id>/room?bt=<mã>`: mã nằm sau dấu `#` vì có tên nhân sự; link `?bt=…#ev-<id>` của bản trước vẫn đọc được. Mã không bao giờ chứa mã tệp Drive.
   - Kho công khai: KHÔNG đưa tên standee thật kèm mã tệp, tên khách, tên nhân sự vào đây; kho mẫu, khách và người trong `demo.js` là hư cấu.
   - Thử: `NODE_PATH=$(npm root -g) node tools/test-v70.cjs [vat,khach,mauin,nguoi,luu,anh,trang,dt]`, trọn vòng với mã máy chủ: `node tools/test-vong.cjs kho`.
