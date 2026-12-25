@@ -51,6 +51,7 @@ export function docKeHoach(p) {
 }
 
 /* ───────── khối ghế ───────── */
+const NX = 4.6, NZ = 2.65;   /* bàn nhóm: khoảng cách giữa hai bàn theo chiều ngang, chiều dọc */
 const BAN = 1.83;   /* bàn hội nghị khách sạn: dài 1,83 m, 3 ghế */
 export function khoi(b) {   /* ⇒ { S:[[x,z,r]], B:[[x,z,r,dài,sâu]], w, d } quanh tâm khối, nhìn về -z */
   const S = [], B = []; let w, d; const n = b.n;
@@ -59,7 +60,7 @@ export function khoi(b) {   /* ⇒ { S:[[x,z,r]], B:[[x,z,r,dài,sâu]], w, d } 
     [-1, 1].forEach(s => { const nb = Math.max(1, Math.round(len / BAN)); for (let i = 0; i < nb; i++) B.push([s * (in2 + .05), z0 + (i + .5) * len / nb - .35, 1, len / nb, .6]); });
     B.push([0, len / 2 - .05, 0, in2 * 2 + .7, .6]);
     for (let i = 0; i < de; i++) S.push([(i - (de - 1) / 2) * Math.min(.9, (in2 * 2 - .1) / de), len / 2 + .57, 2]);
-    for (let i = 0; i < a; i++) [-1, 1].forEach(s => { if (S.length < n) S.push([s * (in2 + .67), z0 + (i + .5) * len / a - .35, s > 0 ? -1 : 1]); });
+    for (let i = 0; i < a; i++) [-1, 1].forEach(s => { if (S.length < n) S.push([s * (in2 + .67), z0 + (i + .5) * len / a - .35, s > 0 ? -1.28 : 1.28]); });
   } else if (b.k === "lop") {
     const per = b.per || 3; if (b.o) {   /* từng bàn theo bản vẽ: [x, z, dài, số ghế] quanh tâm khối */
       const T = b.o.map(q => ({ x: q[0], z: q[1], l: q[2] || BAN, g: q[3] || Math.round((q[2] || BAN) / BAN * per) })); let du = b.n ? T.reduce((a, t) => a + t.g, 0) - b.n : 0; for (let i = T.length - 1; du > 0; i = i ? i - 1 : T.length - 1) if (T[i].g) { T[i].g--; du--; }
@@ -71,25 +72,30 @@ export function khoi(b) {   /* ⇒ { S:[[x,z,r]], B:[[x,z,r,dài,sâu]], w, d } 
       for (let r = 0; r < rr; r++) for (let q = 0; q < c; q++) { if (k >= n) break; const x = (q - (c - 1) / 2) * (rw + 1.3), z = -d / 2 + r * 1.45 + .4; for (let i = 0; i < t; i++) if (k + i * per < n) B.push([x + (i - (t - 1) / 2) * BAN, z, 0, BAN, .45]); for (let i = 0; i < t * per && k < n; i++, k++) S.push([x + (i - (t * per - 1) / 2) * BAN / per, z + .56, 2]); }
     }
   } else if (b.k === "nhom") {
-    const tb = Math.ceil(n / 6), tc = tb < 3 ? tb : tb > 6 ? 4 : 3, tr = Math.ceil(tb / tc); w = tc * 3.5 - 1; d = tr * 3.3 - .7;
-    for (let t = 0; t < tb; t++) { const r = Math.floor(t / tc), k = r === tr - 1 ? tb - tc * (tr - 1) : tc, x = (t % tc - (k - 1) / 2) * 3.5, z = r * 3.3 - d / 2 + 1.3; B.push([x, z, 0, 2.5, 1]); for (let q = 0; q < 6; q++) S.push([x - .78 + (q % 3) * .78, z + (q < 3 ? .98 : -.98), q < 3 ? 2 : 0]); }
+    /* v9.0: MỌI GHẾ NHÌN LÊN SÂN KHẤU. Mỗi bàn 4 ghế ở cạnh sau, 2 ghế ở hai đầu bàn xoay chéo về phía bục; cạnh bàn phía sân khấu để trống cho người hướng dẫn đứng.
+       Ghế: [x, z, góc, tầm với thêm tới mặt bàn]. b.c = số bàn mỗi hàng; không ghi thì chọn sao cho khu ghế gần vuông với sân khấu nhất */
+    const tb = Math.ceil(n / 6); let tc = b.c || 0; if (!tc) { let best = 9e9; for (let c = 1; c <= Math.min(tb, 6); c++) { const s = Math.abs(Math.log(c * NX / (Math.ceil(tb / c) * NZ + 3.2))) + (c * Math.ceil(tb / c) - tb) * .02; if (s < best) { best = s; tc = c; } } } tc = Math.min(tc, tb);
+    const tr = Math.ceil(tb / tc); w = tc * NX - .76; d = tr * NZ - 1.04;
+    for (let t = 0; t < tb; t++) { const r = Math.floor(t / tc), k = r === tr - 1 ? tb - tc * (tr - 1) : tc, x = (t % tc - (k - 1) / 2) * NX, z = r * NZ - d / 2 + .5; B.push([x, z, 0, 2.5, 1]); for (let q = 0; q < 4; q++) S.push([x + (q - 1.5) * .6, z + .87, 2, 0]); [-1, 1].forEach(q => S.push([x + q * 1.62, z + .1, -q * 1.28, .1])); }
   } else { const per = n > 170 ? 20 : n > 90 ? 16 : n > 60 ? 12 : 10, rows = Math.ceil(n / per); w = per * .72 + 1.1; d = rows * .98; for (let q = 0; q < n; q++) { const r = Math.floor(q / per), c = q % per, x = (c - (per - 1) / 2) * .72 + (c >= per / 2 ? .55 : -.55); S.push([x, r * .98 - d / 2 + .5 - x * x * .01, 2 + x * -.014]); } }
   return { S: S.slice(0, b.o ? S.length : n), B, w, d };
 }
 
 /* ───────── tự xếp phòng từ số liệu (chưa có mặt bằng riêng). Theo cách MMH vẫn làm: LED ở sân khấu, backdrop + check-in + bàn trưng bày ngoài sảnh ───────── */
+/* phòng có kích thước cho trước: số bàn mỗi hàng vừa bề ngang và vừa chiều sâu; không kê vừa ⇒ 0 */
+function cotNhom(n, r) { const tb = Math.ceil(n / 6); for (let c = 1; c <= Math.min(tb, 8); c++) { const q = khoi({ k: "nhom", n, c }); if (q.w > r[0] - .8) break; if (q.d <= r[1] - 5.4) return c; } return 0; }
 export function tuXep(kind, f, p) {
   const cho = f.cho || Math.max(p.target || 0, p.people || 0, kind === "trienlam" ? 1 : 6);
   if (kind === "trienlam") return gianHang(f, cho);
-  const m = f.m || 1, dv = cho > 260 ? Math.ceil(cho / 200) : 1, k = f.k || (kind === "workshop" ? "nhom" : "rap"), n = Math.ceil(cho / dv), led = f.led || [Math.min(4.4, 3 + n * .02), Math.min(2.5, 1.7 + n * .01)], bk = khoi({ k, n }), st = f.st === 0 ? null : f.st || [Math.max(led[0] + 1.4, 4.8), 2.2], sd = st ? st[1] : .5;
-  const inW = f.bdin && f.bd ? f.bd[0] + .9 : 0, W = f.r ? f.r[0] : Math.max(bk.w + 2.6, st ? st[0] + 2.4 : 0, led[0] + inW + 2.4, 8.4), ex = f.ex && f.ex[0] ? 1.7 : 0, nci = f.ci == null ? 1 : Math.min(f.ci, 4), D = f.r ? f.r[1] : Math.max(sd + 1.9 + bk.d + 1.3 + ex, 8.8 + 2.05 * Math.max(0, nci - 1)), zb = -D / 2, DO = [], ghe = [], x0 = m > 1 ? W + .3 : 0, tuong = [], cua = [], san = [], nen = [];
+  const m = f.m || 1, dv = cho > 260 ? Math.ceil(cho / 200) : 1, n = Math.ceil(cho / dv), cn = f.r && (f.k || (kind === "workshop" ? "nhom" : "")) === "nhom" ? cotNhom(n, f.r) : 0, k = f.k || (kind === "workshop" ? (f.r && !cn ? "lop" : "nhom") : "rap"), led = f.led || [Math.min(4.4, 3 + n * .02), Math.min(2.5, 1.7 + n * .01)], bk = khoi({ k, n, c: cn || undefined }), lui = f.ct && k === "nhom" ? .85 : 0, st = f.st === 0 ? null : f.st || [Math.max(led[0] + 1.4, 4.8), 2.2], sd = st ? st[1] : .5;
+  const inW = f.bdin && f.bd ? f.bd[0] + .9 : 0, W = f.r ? f.r[0] : Math.max(bk.w + 2.6, st ? st[0] + 2.4 : 0, led[0] + inW + 2.4, 8.4), ex = f.ex && f.ex[0] ? 1.7 : 0, nci = f.ci == null ? 1 : Math.min(f.ci, 4), D = f.r ? f.r[1] : Math.max(sd + 1.9 + lui + bk.d + 1.3 + ex, 8.8 + 2.05 * Math.max(0, nci - 1)), zb = -D / 2, DO = [], ghe = [], x0 = m > 1 ? W + .3 : 0, tuong = [], cua = [], san = [], nen = [];
   for (let q = 0; q < m; q++) {
     const cx = q * x0; san.push([cx, 0, W, D, "phong"]); tuong.push([cx - W / 2, -D / 2, cx + W / 2, -D / 2], [cx - W / 2, -D / 2, cx - W / 2, D / 2], [cx - W / 2, D / 2, cx + W / 2, D / 2]);
     if (q === m - 1) { const zc = D / 2 - 1.9; tuong.push([cx + W / 2, -D / 2, cx + W / 2, zc - .8], [cx + W / 2, zc + .8, cx + W / 2, D / 2]); cua.push([cx + W / 2, zc, 1, 1.6]); }
     const lx = inW ? cx + inW / 2 : cx; if (st) DO.push(["san", cx, zb + sd / 2 + .15, 0, { w: Math.min(inW ? led[0] + inW + 1.4 : st[0], W - 1), d: sd }]); DO.push(["led", lx, zb + .3, 0, { w: led[0], h: led[1], y: st ? .32 : 0 }]); if (inW) DO.push(["bd", lx - led[0] / 2 - .9 - f.bd[0] / 2, zb + .3, 0, { w: f.bd[0], h: f.bd[1], y: st ? .32 : 0 }]);
     const cs = f.goc || -1, sw = st ? Math.min(st[0], W - 1) : led[0]; if (f.buc !== 0) DO.push(["buc", cx - cs * (sw / 2 - .55), zb + sd * .72, 0, { y: st ? .32 : 0 }]); else DO.push(["bcv", cx - cs * (sw / 2 - .6), zb + sd * .6, 0, { y: st ? .32 : 0 }]);
     if (f.ct) DO.push(["ct", cx + cs * Math.min(W / 2 - 1.3, sw / 2 + 1.1), zb + sd + .9, cs < 0 ? .5 : -.5, {}]);
-    const zg = zb + sd + 1.75 + bk.d / 2; ghe.push({ k, n: m > 1 ? n : n, x: cx, z: Math.min(zg, D / 2 - ex - bk.d / 2 - .7), r: 0 });
+    const zg = zb + sd + 1.75 + lui + bk.d / 2; ghe.push({ k, n, ...(cn ? { c: cn } : {}), x: cx, z: Math.min(zg, D / 2 - ex - bk.d / 2 - .7), r: 0 });
     if (ex && q === 0) for (let i = 0; i < Math.min(f.ex[0], 8); i++) DO.push(["them", cx - W / 2 + 1.3 + i * 2.15, D / 2 - 1.15, 2, { g: Math.round(f.ex[1] / f.ex[0]) }]);
   }
   /* sảnh bên phải phòng */

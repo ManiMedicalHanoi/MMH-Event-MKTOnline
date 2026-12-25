@@ -5,7 +5,7 @@
    doi  : tệp mới nộp ⇒ backdrop đổi ngay; tệp hỏng ⇒ giữ hình minh họa; hạng mục chưa xong ⇒ ảnh nhạt; đổi buổi
    may  : mất ngữ cảnh đồ hoạ, máy không có WebGL */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), want = (process.argv[2] || 'chon,khit,doi,may').split(','), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
+const ROOT = path.join(__dirname, '..'), want = (process.argv[2] || 'chon,khit,doi,may').split(','), MIME = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; fs.readFile(path.join(ROOT, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
 let bad = 0, n = 0, B, BASE; const ok = (g, name, v, more) => { n++; if (!v) bad++; if (!v || process.env.V) console.log((v ? '  đạt  ' : '  HỎNG ') + g + ' · ' + name + (v || more === undefined ? '' : ' → ' + JSON.stringify(more))); };
 /* ảnh thử: 4 góc 4 màu, giữa trắng; id trong đường dẫn = "<tên>-<rộng>x<cao>" */
@@ -14,7 +14,7 @@ const URLA = (k, w, h) => `https://drive.google.com/thumbnail?id=${k}-${w}x${h}&
 async function open(o = {}) {
   const c = await B.newContext(Object.assign({ viewport: { width: 1440, height: 900 } }, o.ctx || {})); c.hoi = [];
   await c.route(u => !u.href.startsWith(BASE) && !/^(data|blob):/.test(u.href), r => { const u = new URL(r.request().url()), m = u.hostname === 'drive.google.com' && String(u.searchParams.get('id')).match(/^(\w+)-(\d+)x(\d+)$/); if (!m) return r.abort(); c.hoi.push([u.searchParams.get('id'), u.searchParams.get('sz'), r.request().headers().origin || '']); if (m[1] === 'hong') return r.fulfill({ status: 403, body: '' }); return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: svg(m[1], +m[2], +m[3]) }); });
-  await c.addInitScript(() => { window.EH_TODAY = '2026-12-24'; window.EH_NET = 1; try { localStorage.setItem('eh_m41', '1'); localStorage.setItem('eh_sb60on', '1'); } catch (e) {} }); if (o.init) await c.addInitScript(o.init);
+  await c.addInitScript(() => { window.EH_PR = .4; window.EH_TODAY = '2026-12-24'; window.EH_NET = 1; try { localStorage.setItem('eh_m41', '1'); localStorage.setItem('eh_sb60on', '1'); } catch (e) {} }); if (o.init) await c.addInitScript(o.init);
   const p = await c.newPage(); p.hoi = c.hoi; p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::ERR/.test(m.text())) p.errs.push(m.text()); });
   await p.goto(BASE + '/index.html?demo=1#home'); await p.waitForFunction(() => window.EH_X && EH_X('PG').api && EH_X('PG').api.cur() && (EH_X('PG').api.stage.dead || EH_X('PG').api.stage.info()), null, { timeout: 40000 });
   await p.evaluate(() => { const A = EH_X('PG').api; window.PH = A; window.GOC = JSON.parse(JSON.stringify(A.list())); if (A.stage.dead) return; A.stage.manual = true;

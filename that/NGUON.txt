@@ -1,0 +1,4 @@
+Chất liệu, mô hình và ảnh ánh sáng trong thư mục này lấy từ Poly Haven (polyhaven.com) và ambientCG (ambientcg.com), giấy phép CC0 1.0: dùng tự do, không cần ghi công.
+Poly Haven: ballroom, rough_linen, velour_velvet, european_walnut_veneer_04, hessian_230, pachira_aquatica_01, calathea_orbifolia_01, anthurium_botany_01, croissant, carrot_cake, strawberry_chocolate_cake, food_apple_01, food_lychee_01, tea_set_01, cardboard_box_01.
+ambientCG: WoodFloor051, Marble021, Carpet012.
+Dựng lại: tools/that/
