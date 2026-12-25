@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v6.4).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v7.0).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,18 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v7.0 (26/12/2026) — MỌI THAO TÁC QUANH PHÒNG 3D** (người dùng: "tất cả các thao tác trên app này tôi muốn xoay quanh 1 giao diện clean vs clear duy nhất đó chính là layout này"). Máy chủ Event Hub 2.7 (`MKT_EventHubKho.gs`).
+  - **Màn mở đầu**: bỏ thanh sự kiện, dòng rà soát và chú giải ở đáy; chỉ còn **lịch** góc trái dưới (`hmLichNho`): ngày có sự kiện bấm được, ‹ › đổi tháng, hàng dưới chuyển sự kiện trước / sau, bấm tên tháng mở lịch lớn. Màn thấp và điện thoại chỉ còn hàng chuyển sự kiện. Chú giải màu nằm trong khung Rà soát.
+  - **Chạm vật nào ra vật đó** (`onPick(k, {k,t,id,p})`, khoá `v:<mã vật>`): backdrop, màn hình, poster, standee, tờ rơi, quà tặng, đồ trưng bày ⇒ ảnh thiết kế thật thu nhỏ, bấm ảnh xem lớn, có "Đổi mẫu"; khu ghế ⇒ **danh sách khách** (`ehGuests`: tên, nơi công tác, nghề, nguồn, tình trạng; tìm và lọc); người ⇒ phân công theo file kế hoạch + việc trên app.
+  - **Kho mẫu in** (`D.kho`, thẻ "Mẫu in" ở màn Sửa bố trí, `khoDs70`): standee, poster, tài liệu, quà, đồ trưng bày hiện có của MMH, tên gọn (Jizai, Composite, Bond, Bleaching, Mani…); kéo hoặc bấm để đặt, đổi mẫu tấm đang chọn, sửa tên / ẩn / tìm mẫu mới trên Drive (Marketing, Product, quản lý).
+    Thứ tự tự chọn mẫu cho từng tấm: mẫu người dùng chọn ⇒ ảnh trong thư mục sự kiện (`D.ea`) ⇒ tệp đã nộp ở việc ⇒ standee theo checklist / sản phẩm ⇒ Mani. `m: ""` = chủ động in tên sự kiện (khác với không có `m` = tự lấy).
+  - **Nhân sự** (vật `ng`, thẻ "Nhân sự"): tự xếp theo phân công trong file kế hoạch vào MC, Check-in, Hỗ trợ, Trưng bày, Chụp ảnh, Quà tặng… (`nguoi70`, `VTRI` ở `bo-tri.js`); thêm, bỏ, kéo, đổi vị trí. Nút hình người trên màn mở đầu bật / tắt tên.
+  - **Ảnh** (`anh70`): thử ảnh thu nhỏ của Google Drive trước, không được thì xin máy chủ `ehAnh` (≤ 6 ảnh / lượt), nhớ trên máy 14 ngày (Cache `eh-anh70`).
+  - **Tệp in khổ lớn** (backdrop 5 m, standee xuất PNG 200 đến 500 triệu điểm ảnh): Google Drive không tạo ảnh xem trước ⇒ máy chủ trả `lon {mã: cỡ tệp}` ⇒ `to70`: máy tính đầu tiên tải tệp gốc theo khúc, `thu-nho.js` (Worker) giải nén và thu nhỏ từng hàng (505 triệu điểm ảnh khoảng 5 giây), gửi lại bản nhỏ cho máy chủ cất ⇒ máy khác và điện thoại xem ngay.
+    Thử: `node tools/test-thu-nho.cjs`, trọn vòng `node tools/test-vong.cjs lon`.
+  - **Lưu bố trí** = link `…/#ev-<id>/room?bt=<mã>`: mã nằm sau dấu `#` vì có tên nhân sự; link `?bt=…#ev-<id>` của bản trước vẫn đọc được. Mã không bao giờ chứa mã tệp Drive.
+  - Kho công khai: KHÔNG đưa tên standee thật kèm mã tệp, tên khách, tên nhân sự vào đây; kho mẫu, khách và người trong `demo.js` là hư cấu.
+  - Thử: `NODE_PATH=$(npm root -g) node tools/test-v70.cjs [vat,khach,mauin,nguoi,luu,anh,trang,dt]`, trọn vòng với mã máy chủ: `node tools/test-vong.cjs kho`.
 - **v6.4 (25/12/2026) — CỬA RA VÀO, KÍCH THƯỚC VÀ PHÍA CỦA SẢNH, CỠ LED / BACKDROP** (người dùng: "cần có option chỉnh sửa kích thước lobby, và số lượng vị trí cửa ra vào; kích thước màn hình LED, backdrop cũng có thể thay đổi"). Không đổi máy chủ.
   - **Cửa** là một hạng mục trên bản vẽ (`t: "cua"`): Thêm cửa, kéo dọc tường hoặc sang tường khác (`ganTuong`), kéo mép đổi bề rộng, nhập Ở tường, Cách góc, Rộng. Khi lưu gộp vào `vo.cua = [[tường p|t|s|d, cách góc, rộng]]` (`bo-tri.js ▸ cuaVo, choCua, dungVo`); bố trí lưu trước đó chỉ có `cz` vẫn mở được. Hạng mục chắn cửa và phòng chưa có cửa ⇒ báo ở Kiểm tra bản vẽ.
   - **Sảnh** ở bên phải, bên trái hoặc cuối phòng (`vo.ben`); đổi phía thì cả cụm check-in, bàn trưng bày, cửa đi theo (`raSanh`, `vaoSanh`). Kích thước: nhập số hoặc kéo thẳng cạnh phòng, cạnh sảnh (`canh`, `data-canh`, hiện khi không chọn vật nào). Thay đổi làm vật chồng nhau ⇒ `gonLai` dời sang chỗ trống gần nhất.
