@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v7.0).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v8.0).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,15 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v8.0 (26/12/2026) — CHẠY THỬ SỰ KIỆN · TUYỂN SINH THEO NGƯỜI MỜI · SẢN PHẨM TRƯNG BÀY** (khối `/* v80 */` trong `index.html`; máy chủ Event Hub 2.8 `MKT_EventHubTuyen.gs`).
+  - **Chạy thử sự kiện** (`dien.js`; nút vàng ở màn mở đầu và ở tab Mô phỏng 3D). Chưa bấm thì phòng không có người, chỉ có hình (nút hình người = xem người MMH đã xếp vị trí). Bấm thì dấu tích, nhãn tên, lịch ẩn hết, chỉ còn biểu tượng trên đầu (tiền, túi cói, mã QR, điện thoại chụp, dấu hỏi, đi vệ sinh).
+    Kịch bản: phòng tối, nhân viên ra thang máy, bật đèn, dựng đồ ⇒ khách tới lần lượt, xếp hàng check-in, ký phiếu (cận cảnh), vài khách không ký ⇒ báo cáo (trang bài giảng trên màn hình, tua nhanh giữa chừng, có người đi vệ sinh) ⇒ hỏi đáp ⇒ tea break (trao đổi, mua hàng, quét QR làm khảo sát, nhận túi cói, số túi giảm dần) ⇒ thực hành ⇒ khách về ⇒ cúi chào, thu dọn, tắt đèn. Triển lãm có kịch bản riêng; sự kiện trực tuyến không có nút.
+    Giờ và nội dung từng phần lấy từ Chương trình trong file kế hoạch (`kb80`), thiếu thì theo lịch thường lệ. **Số đơn, số tiền, số khách trong phim là MÔ PHỎNG**, không ghi dữ liệu. Cuối phim nêu lối đi hẹp của chính bố trí đó.
+    Cách làm: `lich()` xếp sẵn lịch từng người (tìm đường trên lưới 20 cm, sổ giữ chỗ chung để không ai đứng chồng ai), `dungDien()` mỗi khung chỉ tra vị trí ở giây t ⇒ tua tới, tua lui đều đúng. Vật mới `tm` = cửa thang máy (tự đặt ở mép sảnh, kéo được, có trên phiếu Excel).
+  - **Tuyển sinh** (bấm dòng khách ở màn mở đầu, khu ghế, hoặc tab Tuyển sinh & khách — cùng một bảng `ts80`): hoàn tất / chưa hoàn tất (trong đó chưa chuyển khoản, đã gửi ảnh chuyển khoản) × MMH mời / nhà phân phối, đại lý mời / đơn vị khác / chưa ghi; bấm số ⇒ lọc danh sách khách. Khối **Email các bên** nêu còn thiếu bao nhiêu, đã email mấy bên ngày nào, từ đó thêm bao nhiêu khách; bấm ngày ⇒ số liệu lúc gửi, đọc lại thư.
+    **Soạn một thư gửi nhiều bên** (`mGui80`): 3 loại thư, tick nơi nhận, thêm nơi mới, xem trước; mỗi nơi nhận một thư riêng có số khách của chính nơi đó.
+  - **Sản phẩm trưng bày** (`san-pham.js`, ảnh `img/sp/`): bấm bàn, kệ ⇒ sản phẩm đang bày, đồ trưng bày, standee; bấm sản phẩm ⇒ ảnh, thông số, dòng sản phẩm, tài liệu trong kho mẫu. Tự chọn theo sự kiện, đổi được (lưu vào bố trí, `o.sp`). Dựng lại danh mục: `python3 tools/san-pham.py ../MMH-Wikipedia <thư mục ảnh>`; chỉ thông tin công khai, KHÔNG giá, KHÔNG so hãng khác.
+  - Thử: `tools/test-v80.cjs [an,lich,chay,trien,trang,dt,ts,gui,sp]`.
 - **v7.0 (26/12/2026) — MỌI THAO TÁC QUANH PHÒNG 3D** (người dùng: "tất cả các thao tác trên app này tôi muốn xoay quanh 1 giao diện clean vs clear duy nhất đó chính là layout này"). Máy chủ Event Hub 2.7 (`MKT_EventHubKho.gs`).
   - **Màn mở đầu**: bỏ thanh sự kiện, dòng rà soát và chú giải ở đáy; chỉ còn **lịch** góc trái dưới (`hmLichNho`): ngày có sự kiện bấm được, ‹ › đổi tháng, hàng dưới chuyển sự kiện trước / sau, bấm tên tháng mở lịch lớn. Màn thấp và điện thoại chỉ còn hàng chuyển sự kiện. Chú giải màu nằm trong khung Rà soát.
   - **Chạm vật nào ra vật đó** (`onPick(k, {k,t,id,p})`, khoá `v:<mã vật>`): backdrop, màn hình, poster, standee, tờ rơi, quà tặng, đồ trưng bày ⇒ ảnh thiết kế thật thu nhỏ, bấm ảnh xem lớn, có "Đổi mẫu"; khu ghế ⇒ **danh sách khách** (`ehGuests`: tên, nơi công tác, nghề, nguồn, tình trạng; tìm và lọc); người ⇒ phân công theo file kế hoạch + việc trên app.

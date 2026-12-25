@@ -117,7 +117,17 @@ function boSung(c) {
   if (!co("sd")) { const L = [], n = clamp(c.sd || 2, 1, 6); if (bd) [-1, 1].forEach(q => L.push(doi(bd, q * (bd.w / 2 + .62), .35))); c.cua.forEach(q => { const o = { x: q[0], z: q[1], r: q[2] }; L.push(doi(o, -q[3] / 2 - .75, .4), doi(o, q[3] / 2 + .75, .4)); }); if (led) [-1, 1].forEach(q => L.push(doi(led, q * (led.w / 2 + 1.5), 2.6))); const vuong = p => c.do.some(o => { if (/^(ct|kt|mq|cd|them)$/.test(o.t)) return Math.hypot(p[0] - o.x, p[1] - o.z) < 1.55; if (o.t !== "led") return 0; const t = -o.r * Q, x = p[0] - o.x, z = p[1] - o.z; return Math.abs(x * Math.cos(t) + z * Math.sin(t)) < o.w / 2 + 1.35 && Math.abs(-x * Math.sin(t) + z * Math.cos(t)) < 1.2; });   /* không đứng trước loa và màn hình */
     L.filter(p => !vuong(p)).slice(0, n).forEach(p => them("sd", p)); }
   if (!co("qr")) them("qr", ci[0] ? doi(ci[0], -2.1, .1) : [sn[0], sn[1], 0]); if (!co("qua")) { const l = ci[ci.length - 1]; them("qua", l ? doi(l, 1.75, 0) : [sn[0] + 1, sn[1], 0], { w: 1.2 }); }
-  if (!co("fl")) them("fl", mn ? doi(mn, -1.42, 0) : [sn[0] - 1, sn[1], 0]); if (!co("po")) them("po", [sn[0] - sn[2] / 2 + 1, sn[1] + sn[3] / 2 - .9, 0]);
+  if (!co("fl")) them("fl", mn ? doi(mn, -1.42, 0) : [sn[0] - 1, sn[1], 0]); if (!co("po")) them("po", [sn[0] - sn[2] / 2 + 1, sn[1] + sn[3] / 2 - .9, 0]); if (!co("tm")) { const p = choThang(c); if (p) them("tm", p); }
+}
+/* v8.0: CỬA THANG MÁY ở mép sảnh, nơi khách bước vào. Chỗ đặt: sát mép không giáp hội trường, phía trước trống ít nhất 1,3 m; ưu tiên mép nhìn thấy mặt cửa, xa cửa hội trường. ⇒ [x, z, r] hoặc null khi không có sảnh */
+export const TMR = 1.9;
+export function choThang(c) {
+  const s = c.san.find(q => q[4] === "sanh"), p = c.san.find(q => q[4] === "phong"); if (!s || !p || c.do.some(o => o.t === "gh")) return null; const [X, Z, W, D] = s, L = [], q = c.cua[0] || [p[0], p[1]];
+  const giap = { d: Math.abs(Z - D / 2 - (p[1] + p[3] / 2)) < .3 && Math.abs(X - p[0]) < (W + p[2]) / 2 - .5, s: Math.abs(Z + D / 2 - (p[1] - p[3] / 2)) < .3 && Math.abs(X - p[0]) < (W + p[2]) / 2 - .5, p: Math.abs(X + W / 2 - (p[0] - p[2] / 2)) < .3 && Math.abs(Z - p[1]) < (D + p[3]) / 2 - .5, t: Math.abs(X - W / 2 - (p[0] + p[2] / 2)) < .3 && Math.abs(Z - p[1]) < (D + p[3]) / 2 - .5 };
+  const nua = o => [Math.max(o.w || ({ tea: 3, tb: 1.86, ci: 1.86, qua: 1.2, sd: .85 })[o.t] || .8, .5) / 2, (o.d || .6) / 2], ket = (x, z, hx, hz) => c.do.reduce((a, o) => { if (o.t === "ng") return a; const t = Math.round(o.r || 0) % 2, h = nua(o), ox = t ? h[1] : h[0], oz = t ? h[0] : h[1], dx = Math.abs(o.x - x) - ox - hx, dz = Math.abs(o.z - z) - oz - hz; return Math.min(a, Math.max(dx, dz)); }, 3);
+  const thu = (x, z, r, b) => { const f = [Math.sin(r * Q), Math.cos(r * Q)], ngang = r % 2, cx = x + f[0] * .75, cz = z + f[1] * .75, g = ket(cx, cz, ngang ? .85 : TMR / 2 + .1, ngang ? TMR / 2 + .1 : .85), xa = Math.hypot(x - q[0], z - q[1]); L.push([Math.min(g, .5) * 6 + (b === "d" ? 1.2 : b === "s" ? -2.2 : .3) + Math.min(xa, 9) * .12, x, z, r, g]); };
+  for (let i = 0; i <= 12; i++) { const u = X - W / 2 + TMR / 2 + .15 + (W - TMR - .3) * i / 12, v = Z - D / 2 + TMR / 2 + .15 + (D - TMR - .3) * i / 12; if (!giap.d) thu(u, Z - D / 2 + .12, 0, "d"); if (!giap.s) thu(u, Z + D / 2 - .12, 2, "s"); if (!giap.p) thu(X + W / 2 - .12, v, 3, "p"); if (!giap.t) thu(X - W / 2 + .12, v, 1, "t"); }
+  L.sort((a, b) => b[0] - a[0]); return L[0] ? [r2(L[0][1]), r2(L[0][2]), L[0][3]] : null;
 }
 
 /* ───────── v6.2: BẢN VẼ TỰ DỰNG (ban-ve.js). vo = kích thước phòng và sảnh; mọi hạng mục ghi rõ vị trí nên không tự bổ sung gì thêm (du = 1).
