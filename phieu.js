@@ -18,7 +18,7 @@ export const DONG = [
   ["san", "Sân khấu", "cwd"], ["led", "Màn hình LED", "cnwh", "Ghi độ phân giải (px) vào cột Ghi chú."], ["buc", "Bục báo cáo viên", "cn"], ["ct", "Bàn chủ tọa", "cn"], ["kt", "Bàn kỹ thuật", "cn"], ["mq", "Vị trí máy quay", "cn"],
   ["them", "Bàn ghế bổ sung (bàn)", "cn"], ["gn", "Ghế dự phòng (ghế)", "cn"], ["cabin", "Cabin dịch", "cn"], ["cot", "Cột trong phòng", "cnwd", "Ghi số cột và kích thước một cột."], ["vach", "Vách ngăn", "cnwh"],
   { ten: "SẢNH ĐÓN KHÁCH", n: "SỐ LƯỢNG", v: "VỊ TRÍ" },
-  ["ci", "Bàn check-in", "cnwv"], ["qr", "Bảng đăng ký QR", "cnv"], ["tb", "Bàn trưng bày sản phẩm", "cnv"], ["qua", "Bàn quà tặng", "cnwv"], ["bd", "Backdrop", "cnwhv"], ["sd", "Standee", "cnv"], ["po", "Poster", "cnv"], ["fl", "Giá tờ rơi", "cnv"], ["tea", "Tea break", "cnv"], ["cd", "Bảng chỉ dẫn", "cnv"],
+  ["ci", "Bàn check-in", "cnwv"], ["qr", "Bảng đăng ký QR", "cnv"], ["tb", "Bàn trưng bày sản phẩm", "cnv"], ["qua", "Bàn quà tặng", "cnwv"], ["bd", "Backdrop", "cnwhv"], ["sd", "Standee", "cnv"], ["po", "Poster", "cnv"], ["fl", "Giá tờ rơi", "cnv"], ["tea", "Tea break", "cnv"], ["cd", "Bảng chỉ dẫn", "cnv"], ["tm", "Cửa thang máy ra sảnh", "cn", "Khách ra thang máy có vào thẳng sảnh không. Ghi hướng đi vào cột Ghi chú."],
   { ten: "KỸ THUẬT VÀ LƯU Ý", n: "SỐ LƯỢNG", i: 1 },
   ["#micro", "Micro không dây", "cn"], ["#caiao", "Micro cài áo", "cn"], ["#loa", "Hệ thống loa trong hội trường", "c"], ["#chieu", "Máy chiếu", "cn"], ["#mang", "Internet riêng cho sự kiện", "c", "Ghi tốc độ hoặc tên mạng vào cột Ghi chú."], ["#dien", "Ổ điện tại sảnh", "cn"], ["#treo", "Được treo, dán lên tường", "c"], ["#thang", "Thang máy chở hàng", "c", "Ghi kích thước cửa thang vào cột Ghi chú."], ["#khac", "Lưu ý khác của địa điểm", ""]
 ];

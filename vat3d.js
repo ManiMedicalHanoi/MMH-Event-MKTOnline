@@ -42,6 +42,15 @@ function nguoi0() {
     da: gop([...dau(S), ...[-1, 1].map(s => cau(.036, s * .115, .662, .33, .9, .7, 1.2, 8))]), toc: toc(S), toc2: toc(S, 1), so: coAo(1.03, .088) };
   return { dung, ngoi, H, S };
 }
+/* v8.0: NGƯỜI CÓ KHỚP cho phần Chạy thử (dien.js): từng đoạn tay chân dựng quanh khớp của nó, buông thẳng xuống theo -y, mặt nhìn về +z.
+   Khớp háng cao .9, đùi dài .42, cẳng chân .42; khớp vai cao 1.385, cánh tay .27, cẳng tay .25. Thân lấy khớp háng làm gốc, đầu lấy chân cổ (1.42) làm gốc */
+export const khop = k => nhe(khop0, k);
+function khop0() {
+  const H = 1.62, ha = (g, y) => g.translate(0, y, 0);
+  return { than: ha(gop([than(.86, .62)]), -.9), co: ha(coAo(1.45, .086), -.9), hong: ha(gop([cau(.15, 0, .87, 0, 1, .66, .66)]), -.9), dau: ha(gop(dau(H)), -1.42), toc: ha(toc(H), -1.42), toc2: ha(toc(H, 1), -1.42),
+    canh: gop([ong([0, 0, 0], [0, -.27, 0], .057, .046)]), cang: gop([ong([0, 0, 0], [0, -.235, 0], .045, .034)]), ban: gop([cau(.037, 0, -.272, 0, .8, 1.25, .8, 8)]),
+    dui: gop([ong([0, 0, 0], [0, -.42, 0], .084, .058)]), chan: gop([ong([0, 0, 0], [0, -.4, 0], .057, .041), giay(0, 0, -.478)]) };
+}
 /* ghế hội nghị: nệm + lưng hơi cong, khung chân kim loại gộp riêng để giữ màu thép */
 function ghe0() {
   const lung = new RoundedBoxGeometry(.45, .46, .05, NHE ? 2 : 4, .024), p = lung.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, p.getZ(i) + x * x * .28 - .012); } lung.computeVertexNormals();
