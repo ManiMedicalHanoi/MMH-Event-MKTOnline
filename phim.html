@@ -19,7 +19,7 @@
 <div id="san0"><div id="khung"><div id="nen"></div><canvas id="gl"></canvas><div id="chu"></div></div></div>
 <div id="xoay">Xoay ngang màn hình để xem rõ hơn</div><div id="loi" aria-live="polite"></div>
 <nav id="thanh" aria-label="Điều khiển"><button id="truoc" type="button" aria-label="Ý trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5.2 14 3.6 5.6 12l8.4 8.4 1.6-1.6L8.8 12z"/></svg></button><button id="choi" type="button" aria-label="Tạm dừng"></button><button id="sau1" type="button" aria-label="Ý tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 5.2 10 3.6l8.4 8.4-8.4 8.4-1.6-1.6 6.8-6.8z"/></svg></button><div id="cac"></div><button id="che" type="button" aria-pressed="false" title="Dừng lại sau mỗi ý, bấm để sang ý tiếp theo"><span>Dừng từng ý</span></button><button id="ghi" type="button" aria-label="Ghi chú cho người trình bày" title="Ghi chú cho người trình bày (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zm3 4v1.800h10V8zm0 3.400v1.800h7v-1.800z"/></svg></button><button id="dai" type="button" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button><button id="thoat" type="button">Đóng</button></nav>
-<div id="nap"><img alt="MANI" src="img/mani_logo_box.png"><div><i></i></div></div>
+<div id="nap"><img alt="MANI" src="img/mani.svg"><div><i></i></div></div>
 <div id="baoloi" role="alert"><p></p><button type="button">Đóng</button></div>
 <script src="phim/dongco.js"></script>
 <script type="module">
@@ -31,7 +31,7 @@ const cho = new Promise(ok => addEventListener('message', e => { if (e.data && e
 if (parent === window) bao('Trang này mở từ nút Trình chiếu kế hoạch trong app Sự kiện MKT.'); else parent.postMessage({ ehPhim: 'san_sang' }, '*');
 try {
   const [T, A, B, G, D] = await Promise.all([import('./lib3/three.module.min.js'), import('./lib3/RoundedBoxGeometry.js'), import('./lib3/RoomEnvironment.js'), fetch('phim/tinh34.json').then(r => r.json()), cho]);
-  window.THREE = Object.assign({}, T, A, B); const im = new Image(); im.src = 'img/mani_logo_box.png'; await im.decode().catch(() => 0);
+  window.THREE = Object.assign({}, T, A, B); const im = new Image(); im.src = 'img/mani.svg'; await im.decode().catch(() => 0);
   window.CHAY_PHIM({ logo: { src: im.src, w: im.naturalWidth || 300, h: im.naturalHeight || 120 } }, {}, window.PHIM_ICON, G, '', D); await window.ready;
 } catch (x) { console.error(x); bao('Thiết bị này chưa hiển thị được trình chiếu 3D. Vui lòng thử bằng Chrome hoặc Edge bản mới.'); }
 </script></body></html>
