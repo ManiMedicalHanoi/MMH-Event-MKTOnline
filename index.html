@@ -1832,7 +1832,7 @@ html.pgs-on{overflow:hidden}
 /* bảng điều phối */
 .b6w{overflow-x:auto}
 .b6{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
-.b6 th.nm,.b6 td.nm{width:23%}.b6 th.dd,.b6 td.dd{width:96px}.b6 th.tl,.b6 td.tl{width:22%}.b6 th.s,.b6 td.s{width:74px}
+.b6 th.nm,.b6 td.nm{width:23%}.b6 th.dd,.b6 td.dd{width:96px}.b6 th.tl,.b6 td.tl{width:19%}.b6 th.s,.b6 td.s{width:74px}
 .b6 thead th{background:#D6E2E9;color:#2C4A5E;font-size:12.5px;font-weight:600;text-align:left;padding:8px 8px;vertical-align:bottom;white-space:nowrap}
 .b6 thead th.nm{padding-left:16px}.b6 thead th.s{text-align:center;padding-inline:4px;white-space:normal;line-height:1.2}
 .b6 tr.g6 th{text-align:left;padding:14px 16px 7px;font-size:14px;font-weight:700;color:#22384A;border-top:1px solid #D6E2E9;background:#fff}
@@ -1956,6 +1956,7 @@ a.c6:hover{background:#E6EFF6}.c6>b{display:block;font-size:14px;font-weight:600
 .heat td.c,.heat td.done{display:table-cell}.pvp td.n a{overflow-wrap:anywhere;white-space:normal}
 html.cr6d input[type=date][data-dm]:not(:focus)::before{content:attr(data-dm);flex:1}html.cr6d input[type=date][data-dm]:not(:focus)::-webkit-datetime-edit{display:none}
 @media (prefers-reduced-motion:reduce){.sv6 i{animation:none}}
+@media (min-width:1181px) and (max-width:1420px){.b6 th.nm,.b6 td.nm{width:21%}.b6 th.dd,.b6 td.dd{width:86px}.b6 th.tl,.b6 td.tl{width:15.5%}.b6 th.s,.b6 td.s{width:67px}.b6 td.s{padding-inline:2px}.b6 td.s *{letter-spacing:0}.b6 td.s .gap,.b6 td.s .st-gap{font-size:12px}.b6 thead th{font-size:12px}}
 @media (min-width:861px) and (max-width:1180px){.b6 th.tl,.b6 td.tl{display:none}.b6 th.nm,.b6 td.nm{width:28%}.ov6{grid-template-columns:minmax(0,1fr)}.ov6>aside{border-left:0;padding:16px 0 0;border-top:1px solid #D6E2E9;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}.ov6>aside>section+section{margin:0;padding:0;border:0}.f6{grid-template-columns:repeat(3,minmax(0,1fr))}.f6>button:nth-child(4){border-left:0}}
 /* ── điện thoại ── */
 @media (max-width:860px){
@@ -5607,7 +5608,7 @@ function clean6(){   /* những điểm dữ liệu cần kiểm tra — dùng c
 var FL6 = [["all", "Đang theo dõi", "mọi sự kiện chưa đóng"], ["m30", "Trong 30 ngày tới", "gồm sự kiện đang diễn ra"], ["crit", "Có hạng mục trễ", "ấn phẩm, bài đăng, công việc"], ["gap", "Thiếu dữ liệu", "đã tới kỳ mà nguồn chưa có"], ["nolist", "Chưa có danh sách việc", "diễn ra trong 75 ngày"], ["past", "Đã diễn ra, chưa đóng", ""]];
 function match6(r, f){ var P = r.P; return f === "m30" ? !P.past && P.left <= 30 : f === "crit" ? P.h.k === "crit" : f === "gap" ? (!P.past && P.gp.length > 0) || (P.past && P.h.k === "warn" && P.since <= 60) : f === "nolist" ? !P.past && P.left <= 75 && !stat(tasksOf(r.e.id)).total : f === "past" ? P.past : f === "mine" ? inTeam(r.e) : true; }
 function table6(R, X){
-  var wk = "", i, lb = "", m0 = -1; for (i = 0; i < 17; i++){ var d = addD(X.a, i * 7); if (d.getMonth() !== m0 && i < 16){ m0 = d.getMonth(); lb += '<span style="left:' + (i * 7 / X.n * 100).toFixed(2) + '%">Th ' + (m0 + 1) + "</span>"; } }
+  var wk = "", i, lb = "", m0 = -1; for (i = 0; i < 17; i++){ var d = addD(X.a, i * 7); if (d.getMonth() !== m0 && i < 16){ m0 = d.getMonth(); if (!i && addD(d, 21).getMonth() !== m0) continue; lb += '<span style="left:' + (i * 7 / X.n * 100).toFixed(2) + '%">Th ' + (m0 + 1) + "</span>"; } }
   var f = S.bdf || "all", G = [["Trong 30 ngày tới", R.filter(function(r){ return !r.P.past && r.P.left <= 30; })], ["Sau 30 ngày", R.filter(function(r){ return !r.P.past && r.P.left > 30; })], ["Đã diễn ra, chưa đóng", R.filter(function(r){ return r.P.past; }).reverse()]];
   var body = G.map(function(g, gi){ if (!g[1].length) return ""; var lim = f === "all" && !B6.more[gi] ? [99, 6, 5][gi] : 999, L = g[1].slice(0, lim), rest = g[1].length - L.length, rd = gi === 2 ? g[1].filter(function(r){ return r.P.ready && canEv(r.e); }).length : 0;
     return '<tr class="g6"><th colspan="11" scope="colgroup"><span>' + g[0] + '</span><b class="num">' + g[1].length + "</b>" + (rd ? '<button class="btn sm" data-act="bulkclose">' + ic("check") + "Đóng sự kiện đã đủ điều kiện (" + rd + ")</button>" : "") + "</th></tr>" + L.map(function(r){ return row6(r, X); }).join("") + (rest ? '<tr class="m6"><td colspan="11"><button class="btn sm ghost" data-b6more="' + gi + '">Xem thêm ' + rest + " sự kiện</button></td></tr>" : ""); }).join("");
@@ -5754,7 +5755,7 @@ function grp6(e){
   var r = "", off = ((lnk(e) || {}).off || {}).product || "", rp = (/^\d{8,9}(?:-\d+)?[\s_]+([^_]*)_/.exec(/^\d{8}/.test(e.raw6 || "") ? e.raw6 : e.offlineName || "") || [])[1] || ""; [off, rp, (e.products || "") + " " + e.name].some(function(t){ t = nrm(t); return t && PG6.some(function(g){ if (g[1].test(t)){ r = g[0]; return true; } }); }); return r || "Khác";
 }
 function chip6(e){
-  var P = pulse6(e), nf = e.state === "Chờ chốt" || /not yet/i.test(P.off.plan || ""), t = e.who6 || (P.kol && P.kol.length < 40 ? P.kol : "") || e.name;
+  var P = pulse6(e), nf = e.state === "Chờ chốt" || /not yet/i.test(P.off.plan || ""), t = e.who6 || (P.kol && P.kol.length < 40 ? P.kol : "") || e.name; t = t.replace(/^(Dr|BS|ThS|TS|PGS|GS)\.\s*/i, "");
   return '<a class="ch6' + (P.past ? " past" : "") + (nf ? " nf" : "") + (P.h.k === "crit" && !P.past ? " crit" : "") + " c-" + tc(e.type) + '" href="#ev-' + esc(e.id) + '" title="' + esc(e.name + " · " + evDates(e) + (e.city ? " · " + e.city : "") + " · " + P.h.t) + '"><b class="num">' + dd(d0(e.start)) + (e.end && e.end !== e.start ? "–" + dd(d0(e.end)) : "") + "</b> " + esc(cut6(t.split(/,\s*/)[0].length > 5 ? t.split(/,\s*/)[0] + (/,/.test(t) ? "…" : "") : t, 46)) + "</a>";
 }
 function crowd6(E){   /* từ 3 sự kiện trong 7 ngày liền */
