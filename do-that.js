@@ -16,7 +16,7 @@ export function gop(L) {
   M.forEach(g => { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }); const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setAttribute("normal", new T.BufferAttribute(N, 3)); g.setAttribute("uv", new T.BufferAttribute(U, 2)); return g;
 }
 export const doi = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => { g.applyMatrix4(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, "YXZ")), V(s, s, s))); return g; };
-export const hop = (w, h, d, r = .01, k = 2) => met(new RoundedBoxGeometry(w, h, d, k, Math.min(r, w / 2.02, h / 2.02, d / 2.02)));
+export const hop = (w, h, d, r = .01, k = r > .012 ? 2 : 1) => met(new RoundedBoxGeometry(w, h, d, k, Math.min(r, w / 2.02, h / 2.02, d / 2.02)));
 export const tru = (a, b, h, n = 24, ho = false) => met(new T.CylinderGeometry(a, b, h, n, 1, ho));
 export const xoay = (L, n = 28) => met(new T.LatheGeometry(L.map(q => new T.Vector2(q[0], q[1])), n));
 /* ống cong đi qua các điểm */
