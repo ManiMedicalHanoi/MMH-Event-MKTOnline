@@ -9,7 +9,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 
 GOC = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-D = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f'import {{DONG,TIN}} from "file://{GOC}/phieu.js"; console.log(JSON.stringify({{DONG,TIN}}))']))
+D = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f'import {{DONG,TIN,CHONT}} from "file://{GOC}/phieu.js"; console.log(JSON.stringify({{DONG,TIN,CHONT}}))']))
 NAVY, INK, MUTED, STEEL, PALE, LINE, PANEL, CREAM = '2C4A5E', '232C36', '4F5B68', '5A84A6', 'D6E2E9', 'E0E3E6', 'F3F5F8', 'FFF8EC'
 F = lambda size=11, bold=False, color=INK, **k: Font(name='Aptos', size=size, bold=bold, color=color, **k)
 fill = lambda c: PatternFill('solid', fgColor=c)
@@ -44,16 +44,16 @@ for k, ten, *g in D['TIN']:
         else: dien(x, False)
     ws.row_dimensions[r].height = 21; r += 1
 
-dvC = DataValidation('list', formula1='"Có,Không"', allow_blank=True, showErrorMessage=True, errorTitle='Có / Không', error='Chọn Có hoặc Không.'); dvV = DataValidation('list', formula1='"Trong hội trường,Ngoài sảnh"', allow_blank=True, showErrorMessage=True, errorTitle='Vị trí', error='Chọn Trong hội trường hoặc Ngoài sảnh.')
+dvC = DataValidation('list', formula1='"Có,Không"', allow_blank=True, showErrorMessage=True, errorTitle='Có / Không', error='Chọn Có hoặc Không.'); DVV = {k: DataValidation('list', formula1='"' + ','.join(v) + '"', allow_blank=True, showErrorMessage=True, errorTitle='Vị trí', error='Chọn một mục trong danh sách.') for k, v in D['CHONT'].items()}
 so = lambda t, n, toi: DataValidation('whole' if toi > 500 else 'decimal', operator='between', formula1='0', formula2=str(toi), allow_blank=True, showErrorMessage=True, errorStyle='warning', errorTitle=t, error=n)
 dvN = so('Số lượng', 'Nhập số nguyên, ví dụ 60.', 5000); dvM = so('Kích thước', 'Nhập số mét, ví dụ 4,5.', 80); NHAC = []
-for v in (dvC, dvV, dvN, dvM): ws.add_data_validation(v)
+for v in (dvC, *DVV.values(), dvN, dvM): ws.add_data_validation(v)
 dau = 0
 for q in D['DONG']:
     if isinstance(q, dict):
         r += 1; ws.row_dimensions[r - 1].height = 9; info = q.get('i'); chu = {'B': q['ten'], 'C': 'CÓ / KHÔNG', 'I': 'GHI CHÚ'}
         if q.get('n'): chu['D'] = q['n']
-        if not info and q.get('n') != 'SỐ CHỖ': chu.update(E='RỘNG (m)', F='SÂU (m)', G=q.get('h', 'CAO (m)'))
+        if not info and q.get('n') != 'SỐ CHỖ': chu.update(E='RỘNG (m)', F=q.get('d', 'SÂU (m)'), G=q.get('h', 'CAO (m)'))
         if q.get('v'): chu['H'] = q['v']
         bang(r, chu); r += 1; continue
     k, ten, cot, *nhac = q; dau = dau or r
@@ -62,7 +62,7 @@ for q in D['DONG']:
         x = ws[f'{c}{r}']
         if f == 'g': dien(x, False)
         elif f in cot:
-            dien(x); x.number_format = '0' if f == 'n' else '0.0#' if f in 'wdh' else 'General'; {'c': dvC, 'v': dvV, 'n': dvN}.get(f, dvM).add(x.coordinate)
+            dien(x); x.number_format = '0' if f == 'n' else '0.0#' if f in 'wdh' else 'General'; {'c': dvC, 'v': DVV['sanh' if k == 'sanh' else 'cua' if k.startswith('cua') else 'v'], 'n': dvN}.get(f, dvM).add(x.coordinate)
         else: x.border = ke
     if nhac:
         o = f'{COT["w"] if "w" in cot else "I"}{r}'; o = f'I{r}' if 'Ghi chú' in nhac[0] else o; NHAC.append((o, ten, nhac[0]))
