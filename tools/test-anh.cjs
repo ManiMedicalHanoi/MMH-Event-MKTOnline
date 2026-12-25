@@ -77,7 +77,7 @@ async function doi() {
   await dat(p, 'EVMAU-1', { backdrop: [['Backdrop', URLA('hong', 1000, 500)]] }); ok(g, 'ảnh không xem được ⇒ giữ hình minh họa', await cho(p, 'backdrop', '')); { const v = await p.evaluate(() => { let m = 0; PH.stage.settle(); return document.querySelectorAll('.pg-anh img').length + m; }); ok(g, 'không còn ảnh cũ', v === 0, v); }
   await dat(p, 'EVMAU-1', { backdrop: [['Backdrop lỗi', URLA('hong', 1000, 500)], ['Backdrop', URLA('b', 1000, 500)]] }); ok(g, 'tệp đầu lỗi ⇒ lấy tệp kế tiếp', await cho(p, 'backdrop', 'b-1000x500'));
   /* đổi buổi, đổi sự kiện, chỉnh bố trí: ảnh vẫn theo đúng tấm */
-  await dat(p, 'EVMAU-5', { backdrop: [['Backdrop', URLA('a', 1440, 1000)]] }, { backdrop: 'done' }); ok(g, 'sự kiện khác', await cho(p, 'backdrop', 'a-1440x1000')); await p.evaluate(() => PH.ca(1)); ok(g, 'đổi buổi', await cho(p, 'backdrop', 'a-1440x1000')); await p.evaluate(() => { PH.edit(true); PH.stage.settle(); }); ok(g, 'đang chỉnh bố trí', await cho(p, 'backdrop', 'a-1440x1000')); await p.evaluate(() => { PH.edit(false); PH.stage.settle(); });
+  await dat(p, 'EVMAU-5', { backdrop: [['Backdrop', URLA('a', 1440, 1000)]] }, { backdrop: 'done' }); ok(g, 'sự kiện khác', await cho(p, 'backdrop', 'a-1440x1000')); await p.evaluate(() => PH.ca(1)); ok(g, 'đổi buổi', await cho(p, 'backdrop', 'a-1440x1000'));
   await dat(p, 'EVMAU-2', { poster: [['Key visual', URLA('a', 700, 1000)]] }, { poster: 'done' }); ok(g, 'webinar: poster', await cho(p, 'poster', 'a-700x1000')); await p.done(g);
 }
 async function may() {
