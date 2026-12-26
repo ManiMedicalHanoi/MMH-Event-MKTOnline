@@ -1,6 +1,6 @@
 /* Sự kiện MKT — service worker: chỉ lưu file của app (cùng nguồn, GET); trang chính luôn lấy bản mới trước, mất mạng mới dùng bản lưu.
    Dữ liệu (POST tới Apps Script) không qua đây. */
-var C = 'ehapp-v91', NG = 'eh-nguoi-90';   /* NG: nhân vật 3D, chất liệu và mô hình của phòng, khoảng 6 MB, tải một lần rồi giữ qua các bản app */
+var C = 'ehapp-v92', NG = 'eh-nguoi-90';   /* NG: nhân vật 3D, chất liệu và mô hình của phòng, khoảng 6 MB, tải một lần rồi giữ qua các bản app */
 var SHELL = ['./', './index.html', './ui2.js', './phong.js', './vat3d.js', './that.js', './do-that.js', './tinh.js', './dien.js', './thuc-hanh.js', './cu-dong.js', './nguoi.js', './san-pham.js', './bo-tri.js', './ban-ve.js', './phieu.js', './thu-nho.js', './mau/phieu-bo-tri.xlsx', './manifest.webmanifest', './img/mani.svg', './img/icon-192.png', './img/icon-512.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(C).then(function(c){ return c.addAll(SHELL).catch(function(){}); })); self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== C && k !== NG; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
