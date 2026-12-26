@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.1).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.2).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,11 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.2 (26/12/2026) — THANH ĐẦU MỘT DÒNG, TÊN CHẠY NGANG, CÂU CHỮ EMAIL THÔNG BÁO** (người dùng: tên sự kiện dài bị đè, chỉ cần biểu tượng lịch nhỏ, tên chạy ngang chậm ở trên, còn lại là phòng):
+  - Điện thoại: thanh đầu 52 px = biểu tượng lịch (mở lịch lớn để đổi sự kiện) · tên và ngày chạy ngang (`chay92`, khoảng 30 điểm ảnh mỗi giây; tên vừa khung thì đứng yên `chay92do`; máy bật giảm chuyển động thì cắt bằng dấu ba chấm) · vòng tiến độ. Số khách đăng ký là nút ở hàng dưới (`khach92`), nút hiện thêm chỉ còn biểu tượng mắt.
+  - **Xoay ngang điện thoại**: app không khoá chiều. Xoay máy ⇒ phòng đổi góc dần theo (`gocMem` trong `phong.js` giữ hình đang thấy rồi đưa máy quay sang góc mới), khung thông tin nằm bên phải. Điện thoại rộng hơn 860 px khi nằm ngang: đoạn mã ngay sau thẻ `viewport` đặt bề rộng trang 844 để vẫn là giao diện điện thoại, dựa vào hướng của màn hình chứ không dựa vào tỷ lệ khung (bàn phím bật lên không bị nhầm).
+  - Góc nhìn dọc mặc định xoay tới 1,32 rad để phòng cao hơn nửa màn hình.
+  - **Câu chữ email tới đối tác**: chỉ "thông báo", "cập nhật tuyển sinh". Không viết "nhờ mời thêm", "kính mong", "đề nghị hỗ trợ" ở nút, tên loại thư, nội dung thư (máy chủ v2.9.2).
 - **v9.1 (26/12/2026) — ĐIỆN THOẠI KÍN MÀN HÌNH, PHÓNG XOAY BẰNG TAY, LUÔN MỞ SỰ KIỆN GẦN NHẤT, EMAIL TỪNG NƠI NHẬN** (người dùng: trên điện thoại chỉ cần tên, số khách đăng ký, vòng tiến độ, lịch ở trên để đổi sự kiện, phòng gần kín màn hình, vẫn có nút sửa bố trí; bấm từng thành phần biết đang ở bước nào, dùng ấn phẩm nào; email nhà phân phối nhập tay được, có lịch sử gửi):
   - **Chế độ gọn** (`gon91()`, ≤ 860 px, mặc định): `html.gon91` + `.hm.gon` ⇒ khung 3D phủ kín, ẩn thanh dưới, nút thêm, Chạy thử, chú thích. Hàng nút dưới `.hm-dk` (`dk91`): Sửa bố trí · Toàn cảnh (chỉ khi đã phóng hoặc xoay) · Hiện thêm / Ẩn bớt (nhớ ở `localStorage.eh_hien91`). Nút mới cho màn mở đầu trên điện thoại: chỉ đặt ở phần Hiện thêm.
   - **Cử chỉ** (`phong.js` ▸ `api.tuDo`, `tay {z,x,zz,p}`): một ngón xoay và nghiêng, hai ngón phóng và kéo quanh đúng điểm dưới ngón tay, chạm đúp chỗ trống để phóng, `veGoc()` về góc đầu. `gocMay()` tự chọn góc xoay, góc nghiêng để phòng cao nhất trên màn dọc mà màn LED, backdrop vẫn thấy rõ (xoay thêm quá 0,55 rad thì tấm in chỉ còn cạnh). Tường ngoài nào chắn tầm nhìn thì tự hạ thấp (`R.tuong`).
