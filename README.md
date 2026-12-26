@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.0).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.1).
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,14 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.1 (26/12/2026) — ĐIỆN THOẠI KÍN MÀN HÌNH, PHÓNG XOAY BẰNG TAY, LUÔN MỞ SỰ KIỆN GẦN NHẤT, EMAIL TỪNG NƠI NHẬN** (người dùng: trên điện thoại chỉ cần tên, số khách đăng ký, vòng tiến độ, lịch ở trên để đổi sự kiện, phòng gần kín màn hình, vẫn có nút sửa bố trí; bấm từng thành phần biết đang ở bước nào, dùng ấn phẩm nào; email nhà phân phối nhập tay được, có lịch sử gửi):
+  - **Chế độ gọn** (`gon91()`, ≤ 860 px, mặc định): `html.gon91` + `.hm.gon` ⇒ khung 3D phủ kín, ẩn thanh dưới, nút thêm, Chạy thử, chú thích. Hàng nút dưới `.hm-dk` (`dk91`): Sửa bố trí · Toàn cảnh (chỉ khi đã phóng hoặc xoay) · Hiện thêm / Ẩn bớt (nhớ ở `localStorage.eh_hien91`). Nút mới cho màn mở đầu trên điện thoại: chỉ đặt ở phần Hiện thêm.
+  - **Cử chỉ** (`phong.js` ▸ `api.tuDo`, `tay {z,x,zz,p}`): một ngón xoay và nghiêng, hai ngón phóng và kéo quanh đúng điểm dưới ngón tay, chạm đúp chỗ trống để phóng, `veGoc()` về góc đầu. `gocMay()` tự chọn góc xoay, góc nghiêng để phòng cao nhất trên màn dọc mà màn LED, backdrop vẫn thấy rõ (xoay thêm quá 0,55 rad thì tấm in chỉ còn cạnh). Tường ngoài nào chắn tầm nhìn thì tự hạ thấp (`R.tuong`).
+  - **Bước của từng hạng mục** (`buoc91`): Chưa làm · Đang làm · Chờ duyệt · Đã xong, số việc đã xong, việc kế tiếp; ngay dưới là "Ấn phẩm đang dùng".
+  - **Sự kiện gần nhất** (`gan91`): mở app, quay lại Tổng quan từ màn khác, hoặc quay lại app sau hơn 2 phút ⇒ sự kiện sắp tới gần nhất; có sự kiện thật thì không mở sự kiện mẫu.
+  - **Tuyển sinh** (`ts80`, dùng chung cho dòng số khách, hàng ghế, tab Tuyển sinh): `nguon91` ghi số lấy từ file nào, đọc lúc nào, chưa có file thì nói rõ vì sao đang là 0 · `bd91` đường đăng ký cộng dồn, nhịp cần đạt, chấm vàng là ngày gửi email · `em91` từng nơi nhận: đã mời mấy khách, email (ô nhập tay, lưu bằng `partner.save`, gửi kèm mọi trường cũ), đã nhận mấy thư, thêm nơi nhận, mốc nhắc kế tiếp · lịch sử gửi. `dsNhan91(e)` là danh sách nơi nhận dùng chung với màn soạn thư. Người không phụ trách sự kiện không thấy địa chỉ email.
+  - Máy chủ Event Hub v2.9 tự nối file câu trả lời của form đăng ký theo tên sự kiện (`MKT_EventHubTuTim.gs`).
+  - Thử: `NODE_PATH=$(npm root -g) node tools/test-v91.cjs [gon,tay,vat,gan,mail,ngang]`. Các bài thử cũ trên điện thoại bấm Hiện thêm trước (`p.them`).
 - **v9.0 (26/12/2026) — PHÒNG 3D NHƯ THẬT, MÀN CHÍNH ĐỨNG YÊN, CHẠY THỬ LÀ NÚT PHỤ** (người dùng: chạy thử chỉ là một lựa chọn nhỏ, không chắn màn hình; bình thường chỉ có nhân viên MANI được chọn, mỗi nhà phân phối 1 đến 2 người, không có khách, đứng yên; mọi thứ khác phải sắc nét, thật hơn; logo MANI chuẩn; bỏ WC):
   - **Màn chính**: `tinh.js` đặt người đứng yên = vật "ng" trong bố trí (nhân viên được phân công) + đại diện ở bàn từng nhà phân phối (số người, màu áo theo phần Tùy chỉnh nếu có, tối đa 2). Không có khách; ghế vẫn tô màu theo số đăng ký. Nút hình người trên thanh công cụ = hiện hoặc ẩn TÊN. Nút **Chạy thử** nhỏ nằm cạnh Dựng bố trí (`.hm-chay`), ở trang sự kiện nằm góc phải dưới (`.pg-chay`).
   - **Chất liệu thật** `that.js` + thư mục `that/` (1,4 MB, CC0: Poly Haven, ambientCG; `that/NGUON.txt`; dựng lại bằng `tools/that/`): sàn gỗ, đá hoa cương lát tấm, khăn lanh, gỗ óc chó, vải đay, thảm sân khấu, ảnh cầu ánh sáng phòng tiệc, cây, hoa, bánh, tách trà. Tải xong thì `K.mac()` phủ vào vật liệu rồi dựng lại phòng; lỗi mạng ⇒ phòng vẫn dựng bằng màu trơn.
