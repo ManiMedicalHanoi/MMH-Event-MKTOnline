@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.2).
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.3). Bài hướng dẫn cho người dùng: `huong-dan.html`.
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,13 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.3 (28/12/2026) — BÀI HƯỚNG DẪN CHẠY CHÍNH APP NÀY** (người dùng: thành viên chưa hiểu cách dùng app; cần một tệp HTML có hoạt ảnh app thật, hai tab điện thoại và máy tính, cho thấy dữ liệu về dòng nào, sheet nào và chiều ngược lại):
+  - `huong-dan.html` (một tệp, không thư viện ngoài): mở `index.html?demo=1&hd=1` trong khung điện thoại hoặc trình duyệt, tự bấm từng bước; bên cạnh là cửa sổ Google Sheet hiện đúng tab, dòng, cột vừa ghi. 11 phần, 54 bước, khoảng 10 phút. Có Dừng, Lùi, Tới, bấm thẳng tên bước, **Tra nhanh** (muốn làm gì, bấm ở đâu, dữ liệu vào đâu), **Tự bấm thử**.
+  - `huong-dan-app.js` chỉ nạp khi có `demo=1&hd=1` (đầu `<head>` của index.html): bộ nhớ trình duyệt giả (không đụng `mmh_tk`, dữ liệu thật), chặn gọi máy chủ, đồng hồ cố định 25/12/2026 09:10, so dữ liệu trước và sau mỗi `ehSave` / `ehUpload` rồi báo ra ngoài. Nhận lệnh qua `postMessage` theo **danh sách cố định `CMD`**, không có lệnh chạy mã tuỳ ý.
+  - Cột trong bài (`COT`) chép từ `EH.COLS` của máy chủ. **Đổi cột hoặc đổi cách ghi ở `.gs`, đổi nút trong app ⇒ sửa `huong-dan.html` (`COT`, `PHAN`, `TRA`) và `demo.js`, chạy lại bài thử.** Người, sự kiện, email trong bài là ví dụ.
+  - Lối vào: menu tài khoản, mục Thêm trên điện thoại, màn đăng nhập, một dòng nhắc ở Việc của tôi (ẩn được, `eh_hd93`). Phần tử có `data-hdan` tự ẩn trong bài.
+  - Sửa lỗi có từ v4.0: nút **Biên bản mới** bị ẩn ở mọi màn nên không ai thêm được biên bản họp. Ô ngày không còn bị rớt biểu tượng lịch xuống dòng hai. Câu chữ về @nhắc ghi đúng: email và chuông trên app này.
+  - Thử: `NODE_PATH=$(npm root -g) node tools/test-huong-dan.cjs p1,p2,p3,p4,p5,p6,d1,d2,d3,d4,d5,d6,sheet,nut,tuDo,rong` (nhóm `sheet` chạy từng thao tác qua mã `.gs` thật trên Sheet giả lập rồi so tab và cột). Service worker `ehapp-v93`.
 - **v9.2 (26/12/2026) — THANH ĐẦU MỘT DÒNG, TÊN CHẠY NGANG, CÂU CHỮ EMAIL THÔNG BÁO** (người dùng: tên sự kiện dài bị đè, chỉ cần biểu tượng lịch nhỏ, tên chạy ngang chậm ở trên, còn lại là phòng):
   - Điện thoại: thanh đầu 52 px = biểu tượng lịch (mở lịch lớn để đổi sự kiện) · tên và ngày chạy ngang (`chay92`, khoảng 30 điểm ảnh mỗi giây; tên vừa khung thì đứng yên `chay92do`; máy bật giảm chuyển động thì cắt bằng dấu ba chấm) · vòng tiến độ. Số khách đăng ký là nút ở hàng dưới (`khach92`), nút hiện thêm chỉ còn biểu tượng mắt.
   - **Xoay ngang điện thoại**: app không khoá chiều. Xoay máy ⇒ phòng đổi góc dần theo (`gocMem` trong `phong.js` giữ hình đang thấy rồi đưa máy quay sang góc mới), khung thông tin nằm bên phải. Điện thoại rộng hơn 860 px khi nằm ngang: đoạn mã ngay sau thẻ `viewport` đặt bề rộng trang 844 để vẫn là giao diện điện thoại, dựa vào hướng của màn hình chứ không dựa vào tỷ lệ khung (bàn phím bật lên không bị nhầm).
