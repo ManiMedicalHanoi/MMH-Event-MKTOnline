@@ -412,7 +412,7 @@
     var d = p.data || {}, op = p.op;
     if (/^(partner|rules|reg|notice)\./.test(op)){
       var pe = by(D.events, "id", d.eventId || d.id), pn = d.nid ? by(D.pnotice, "id", d.nid) : null; if (pn) pe = by(D.events, "id", pn.eventId);
-      if (!canEv(pe)) return ok({ ok: false, code: "PERM", error: "Chỉ Owner của sự kiện hoặc quản lý được làm việc này." });
+      if (!canEv(pe)) return ok({ ok: false, code: "PERM", error: "Chỉ phụ trách chính của sự kiện hoặc quản lý được làm việc này." });
       var evN = function(){ return D.pnotice.filter(function(n){ return n.eventId === pe.id; }); };
       if (op === "partner.save"){ if (d.email && !String(d.email).split(/[,;\s]+/).filter(Boolean).every(function(x){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); })) return ok({ ok: false, error: "Email chưa đúng." });
         var pp = d.pid ? by(D.partners, "id", d.pid) : null; if (!pp){ pp = { id: uid("P"), eventId: pe.id, token: Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10), sample: pe.sample }; D.partners.push(pp); }
@@ -445,7 +445,7 @@
       if (op === "apv.resubmit"){ ax.step = 1; ax.status = "Chờ duyệt"; ax.hist.push({ at: now(), by: ME.pic, act: "Nộp lại" }); return ok({ apv: ax }); }
       if (op === "apv.post"){ ax.postUrl = d.url; ax.status = "Đã đăng"; ax.hist.push({ at: now(), by: ME.pic, act: "Đã đăng bài", note: d.url }); return ok({ apv: ax }); }
       if (op === "apv.delete"){ D.apv = D.apv.filter(function(x){ return x.id !== d.id; }); return ok({}); } }
-    if (op === "event.pick"){ var pe9 = by(D.events, "id", d.eventId); if (!canEv(pe9)) return ok({ ok: false, error: "Chỉ Owner sự kiện hoặc quản lý được thêm việc theo mẫu." });
+    if (op === "event.pick"){ var pe9 = by(D.events, "id", d.eventId); if (!canEv(pe9)) return ok({ ok: false, error: "Chỉ phụ trách chính của sự kiện hoặc quản lý được thêm việc theo mẫu." });
       var out9 = pick9(pe9, d.picks || [], d.late); if (!out9.length) return ok({ ok: false, code: "STALE", error: "Các việc này đã có." });
       log("Thêm việc theo mẫu", pe9.id, "", out9.length + " việc"); return reply({ tasks: out9, event: pe9 }); }
     if (op === "event.add"){ if (!ME.manager) return ok({ ok: false, error: "Chỉ quản lý được tạo sự kiện mới." });
@@ -458,7 +458,7 @@
       return reply({ event: ne, tasks: nt, dir: pl ? { folder: ne.folderUrl, where: where, plan: ne.planUrl } : null }); }
     if (op === "event.delete"){ var ed = by(D.events, "id", d.id); if (!ME.manager) return ok({ ok: false, error: "Chỉ quản lý được xoá sự kiện." });
       D.events = D.events.filter(function(x){ return x !== ed; }); D.tasks = D.tasks.filter(function(t){ return t.eventId !== d.id; }); D.files = D.files.filter(function(f){ return f.eventId !== d.id; }); return ok({}); }
-    if (op === "event.update"){ var ev = by(D.events, "id", d.id); if (!canEv(ev)) return ok({ ok: false, error: "Chỉ quản lý hoặc Owner của sự kiện được sửa." });
+    if (op === "event.update"){ var ev = by(D.events, "id", d.id); if (!canEv(ev)) return ok({ ok: false, error: "Chỉ quản lý hoặc phụ trách chính của sự kiện được sửa." });
       var old = {}, moved = []; D.roles.forEach(function(r){ old[r] = ev[r] || ""; }); var os = ev.start, oe = ev.end;
       Object.keys(d).forEach(function(k){ if (k !== "id" && k !== "notify") ev[k] = d[k]; });
       D.roles.forEach(function(r){ if (r in d) D.tasks.forEach(function(t){ if (t.eventId === ev.id && t.role === r && t.status !== "Xong" && (t.pic || "") === old[r]){ t.pic = d[r]; moved.push(t); if (t.pic && t.parentId) mail(t.pic, "assign", ev, t, "Bạn được giao việc · " + ev.name); } }); });
@@ -486,7 +486,7 @@
     if (op === "event.unmerge"){ var um = by(D.events, "id", d.id), f8 = um && um._gop; if (!um || !um.mergedTo) return ok({ ok: false, error: "Bản ghi này chưa được gộp." }); ["tasks", "files", "comments", "meetings"].forEach(function(k){ (D[k] || []).forEach(function(x){ if (f8 && f8.indexOf(x) >= 0) x.eventId = um.id; }); }); um.mergedTo = ""; D.merged = (D.merged || []).filter(function(x){ return x.id !== um.id; }); return ok({ event: um }); }
     if (op === "event.merge"){ if (!ME.manager) return ok({ ok: false, error: "Chỉ quản lý được gộp bản ghi." }); var em9 = by(D.events, "id", d.to), mv = (d.from || []).filter(function(i){ return i !== d.to; }).map(function(i){ return by(D.events, "id", i); }).filter(Boolean); if (!em9 || !mv.length) return ok({ ok: false, error: "Không thấy bản ghi cần gộp." });
       mv.forEach(function(e){ e.mergedTo = em9.id; Object.defineProperty(e, "_gop", { value: [], writable: true, configurable: true }); D.merged = (D.merged || []).concat([{ id: e.id, name: e.name, start: e.start, to: em9.id }]); ["tasks", "files", "comments", "meetings"].forEach(function(k){ (D[k] || []).forEach(function(x){ if (x.eventId === e.id){ x.eventId = em9.id; e._gop.push(x); } }); }); log("Gộp bản ghi", em9.id, "", e.name + " (" + e.id + ")"); }); return ok({ event: em9, events: [em9].concat(mv), tasks: D.tasks.filter(function(t){ return t.eventId === em9.id; }), files: D.files.filter(function(f){ return f.eventId === em9.id; }) }); }
-    if (op === "event.close" || op === "event.reopen"){ var ec = by(D.events, "id", d.id); if (!canEv(ec)) return ok({ ok: false, error: "Chỉ quản lý hoặc Owner của sự kiện được đóng / mở lại sự kiện." });
+    if (op === "event.close" || op === "event.reopen"){ var ec = by(D.events, "id", d.id); if (!canEv(ec)) return ok({ ok: false, error: "Chỉ quản lý hoặc phụ trách chính của sự kiện được đóng / mở lại sự kiện." });
       var par9 = {}; D.tasks.forEach(function(t){ if (t.parentId) par9[t.parentId] = 1; });
       if (op === "event.reopen"){ var back = D.tasks.filter(function(t){ return t.eventId === ec.id && /^(Bỏ qua|Xong)$/.test(t.status) && /^Đóng sự kiện: /.test(t.note || ""); }); back.forEach(function(t){ t.status = "Chưa làm"; t.doneAt = ""; t.note = String(t.note).split("\n").slice(1).join("\n"); });
         ec.closedAt = ""; ec.closedBy = ""; ec.closeNote = ""; log("Mở lại sự kiện", ec.id, "", ec.name); return ok({ event: ec, tasks: back }); }
@@ -507,22 +507,22 @@
       log("Cập nhật tuần", ek.id, "", ck.rag + " · " + (ck.done || "").slice(0, 120)); return reply({ checkin: ck }); }
     if (op === "note.delete"){ D.meetings = D.meetings.filter(function(x){ return x.id !== d.id; }); window.EH_DEMO.data.meetings = D.meetings; return ok({}); }
     if (op === "comment.delete"){ D.comments = D.comments.filter(function(x){ return x.id !== d.id; }); return ok({}); }
-    if (op === "task.remind"){ var tr = by(D.tasks, "id", d.id), er = by(D.events, "id", tr.eventId); if (!canEv(er)) return ok({ ok: false, error: "Chỉ quản lý hoặc Owner của sự kiện được gửi nhắc." });
+    if (op === "task.remind"){ var tr = by(D.tasks, "id", d.id), er = by(D.events, "id", tr.eventId); if (!canEv(er)) return ok({ ok: false, error: "Chỉ quản lý hoặc phụ trách chính của sự kiện được gửi nhắc." });
       mail(tr.pic, "remind", er, tr, "Nhắc việc: " + tr.title); log("Nhắc việc", er.id, tr.id, tr.title + " ⇒ " + tr.pic); return reply({ reminded: [tr.pic] }); }
-    if (op === "event.remind"){ var em = by(D.events, "id", d.eventId); if (!canEv(em)) return ok({ ok: false, error: "Chỉ quản lý hoặc Owner của sự kiện được gửi nhắc." });
+    if (op === "event.remind"){ var em = by(D.events, "id", d.eventId); if (!canEv(em)) return ok({ ok: false, error: "Chỉ quản lý hoặc phụ trách chính của sự kiện được gửi nhắc." });
       var who = {}, lim2 = add(+d.days || 7); D.tasks.forEach(function(t){ if (t.eventId === em.id && t.parentId && t.pic && t.pic !== ME.pic && !/Xong|Bỏ qua/.test(t.status) && t.due && t.due <= lim2 && (!d.pics || d.pics.indexOf(t.pic) >= 0)) who[t.pic] = (who[t.pic] || 0) + 1; });
       Object.keys(who).forEach(function(w){ mail(w, "remind", em, null, "Nhắc việc: " + who[w] + " việc · " + em.name); }); log("Nhắc việc", em.id, "", "Nhắc " + Object.keys(who).join(", ")); return reply({ reminded: Object.keys(who) }); }
     if (op === "task.add"){ var e2 = by(D.events, "id", d.eventId), par = d.parentId ? by(D.tasks, "id", d.parentId) : null;
-      if (!canEv(e2) && !(par && par.pic === ME.pic)) return ok({ ok: false, error: "Chỉ quản lý, Owner hoặc người phụ trách hạng mục được thêm việc." });
+      if (!canEv(e2) && !(par && par.pic === ME.pic)) return ok({ ok: false, error: "Chỉ quản lý, phụ trách chính hoặc người phụ trách hạng mục được thêm việc." });
       var nt2 = Object.assign({}, d, { id: uid("T"), status: "Chưa làm", createdBy: ME.pic, sample: e2.sample }); delete nt2.notify; D.tasks.push(nt2); log("Thêm việc", nt2.eventId, nt2.id, nt2.title + (nt2.pic ? " · giao " + nt2.pic : ""));
       if (nt2.pic && d.notify !== false) mail(nt2.pic, "assign", e2, nt2, "Việc mới: " + nt2.title);
       return reply({ task: nt2 }); }
     var tk = by(D.tasks, "id", d.id); if (!tk && op !== "link.add" && op !== "file.delete") return ok({ ok: false, error: "Không thấy việc." });
-    if (op === "task.delete"){ if (!canEv(by(D.events, "id", tk.eventId))) return ok({ ok: false, error: "Chỉ quản lý hoặc Owner được xoá việc." });
+    if (op === "task.delete"){ if (!canEv(by(D.events, "id", tk.eventId))) return ok({ ok: false, error: "Chỉ quản lý hoặc phụ trách chính được xoá việc." });
       D.tasks = D.tasks.filter(function(t){ return t.id !== tk.id && t.parentId !== tk.id; }); window.EH_DEMO.data.tasks = D.tasks; log("Xoá việc", tk.eventId, tk.id, tk.title); return ok({}); }
     if (op === "task.update"){ var e3 = by(D.events, "id", tk.eventId), boss = canEv(e3), st0 = tk.status;
       if (!boss && tk.pic !== ME.pic && String(tk.pic2 || "").split(" / ").indexOf(ME.pic) < 0) return ok({ ok: false, error: "Bạn không phụ trách việc này." });
-      if (!boss && ["title", "pic", "due", "proof", "priority", "milestone"].some(function(k){ return k in d && d[k] !== tk[k]; })) return ok({ ok: false, error: "Chỉ Owner / quản lý được đổi người, hạn, yêu cầu nộp." });
+      if (!boss && ["title", "pic", "due", "proof", "priority", "milestone"].some(function(k){ return k in d && d[k] !== tk[k]; })) return ok({ ok: false, error: "Chỉ phụ trách chính hoặc quản lý được đổi người, hạn, yêu cầu nộp." });
       if (d.status === "Pending" && !(d.block || tk.block)) return ok({ ok: false, code: "BLOCK", error: "Ghi rõ lý do Pending (cần ai hỗ trợ) để Owner biết." });
       if (d.status === "Xong" && tk.proof && !String(("result" in d ? d.result : tk.result) || "").trim() && !(tk.deliver && String("got" in d ? d.got : tk.got || "").split(" ").filter(Boolean).length >= tk.deliver.split(";").length) && !D.files.some(function(f){ return f.taskId === tk.id && (tk.proof !== "image" || f.kind === "image"); }))   /* v2.7: kết quả bằng chữ cũng đủ */
         return ok({ ok: false, code: "PROOF", error: (tk.proof === "link" ? "Dán link" : "Tải file") + " hoặc ghi kết quả bằng chữ trước khi chuyển Xong." });

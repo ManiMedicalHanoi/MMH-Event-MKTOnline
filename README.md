@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.3). Bài hướng dẫn cho người dùng: `huong-dan.html`.
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.4). Bài hướng dẫn cho người dùng: `huong-dan.html`.
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,14 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.4 (28/12/2026) — GÓP Ý CỦA NHÓM MARKETING: MỘT CÔNG THỨC, MỘT BỘ ĐẾM** (lớp `v9.4` cuối khối mã chính, CSS `v94-css`; máy chủ Event Hub v3.0):
+  - **Mỗi sự kiện một kết luận**: phần trăm = `P.pc` (`read6`: mục đã xong trên tổng số mục của mọi nguồn), nhãn = `P.h.t`; quá mốc của một cổng thì nhãn là "Chậm mốc G…, còn n mục" (`P.sk`), không bao giờ là "Đúng tiến độ". **Màn mới phải đọc `pulse6(e).pc` và `.h`, không tự tính từ `stat()`**; `stat()` chỉ để nói về danh sách việc (`dsv94`). "Lẽ ra tới hôm nay" = `ke94`.
+  - **Mỗi sự kiện một nhóm** `nhom94`: `up` sắp tới · `qua` đã qua chưa đóng · `dong` · `ktd` không theo dõi · `cn` chưa có ngày · `huy`. Mọi câu "bao nhiêu sự kiện" dùng `dem94()` / `cau94()`; `tracked()` = up + qua.
+  - **Bản ghi trùng**: `visTasks()` bỏ việc sinh theo mẫu của bản trùng (việc có người làm vẫn giữ); quản lý có nút Gộp cả n nhóm ở Kiểm tra dữ liệu (gọi lần lượt `event.merge`, tách lại được).
+  - **Việc của tôi** (`viec94`): Cần làm (việc phải làm + việc chờ mình duyệt, gỡ vướng) · Chờ xác nhận (đã gửi duyệt, đang vướng, việc theo mẫu) · Đã xong. Số trên menu = Cần làm.
+  - **Chọn việc theo mẫu**: lỗi thì báo và dừng (trước đây tự gọi lại mãi nên đứng ở màn chờ); chưa có link SOP thì dùng mẫu có sẵn (`FORM.d.ban`); đọc sẵn 6 giây sau khi mở app.
+  - **Tên**: sự kiện trùng tên có thêm ngày và tỉnh; tên nhân sự, báo cáo viên có dấu (`VN94`, `tenDau94` lấy từ file kế hoạch, bài đăng). Đổi chữ ở lớp hiển thị (`sua94`, MutationObserver), KHÔNG đổi giá trị ô nhập và dữ liệu trên Sheet. Chữ hiển thị: Owner = phụ trách chính, Pending = Đang vướng (`nhan94`); mã trên Sheet vẫn là `Owner`, `Pending`.
+  - Nút trên khung 3D đều có chữ. Thử: `NODE_PATH=$(npm root -g) node tools/test-v94.cjs so,dem,viec,mau,ten,nut,dt` (dữ liệu bịa trong chính tệp thử). Service worker `ehapp-v94`.
 - **v9.3 (28/12/2026) — BÀI HƯỚNG DẪN CHẠY CHÍNH APP NÀY** (người dùng: thành viên chưa hiểu cách dùng app; cần một tệp HTML có hoạt ảnh app thật, hai tab điện thoại và máy tính, cho thấy dữ liệu về dòng nào, sheet nào và chiều ngược lại):
   - `huong-dan.html` (một tệp, không thư viện ngoài): mở `index.html?demo=1&hd=1` trong khung điện thoại hoặc trình duyệt, tự bấm từng bước; bên cạnh là cửa sổ Google Sheet hiện đúng tab, dòng, cột vừa ghi. 11 phần, 54 bước, khoảng 10 phút. Có Dừng, Lùi, Tới, bấm thẳng tên bước, **Tra nhanh** (muốn làm gì, bấm ở đâu, dữ liệu vào đâu), **Tự bấm thử**.
   - `huong-dan-app.js` chỉ nạp khi có `demo=1&hd=1` (đầu `<head>` của index.html): bộ nhớ trình duyệt giả (không đụng `mmh_tk`, dữ liệu thật), chặn gọi máy chủ, đồng hồ cố định 25/12/2026 09:10, so dữ liệu trước và sau mỗi `ehSave` / `ehUpload` rồi báo ra ngoài. Nhận lệnh qua `postMessage` theo **danh sách cố định `CMD`**, không có lệnh chạy mã tuỳ ý.
