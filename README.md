@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.4). Bài hướng dẫn cho người dùng: `huong-dan.html`.
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.5). Bài hướng dẫn cho người dùng: `huong-dan.html`.
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,14 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.5 (28/12/2026) — MÀN SỰ KIỆN DẠNG GANTT, MỖI SỰ KIỆN MỘT DÒNG** (người dùng: bỏ dạng ô, mỗi sự kiện một dòng; lớp `v9.5` ngay sau lớp 9.4, CSS `v95-css`):
+  - `gantt95(L, le)` vẽ danh sách sự kiện đang lọc; dùng chung cho **Sự kiện** và **Tuần này ▸ Lộ trình** (`roadmap`; bản cũ chỉ vẽ 11 tuần và dồn sự kiện xa hơn vào mép phải). Thẻ `evCard` không còn màn nào gọi.
+  - Một dòng: ngày, D−n · tên, loại, tỉnh, phụ trách chính · phần trăm và nhãn (`P.pc`, `P.h`) · thanh chuẩn bị (45 ngày trước sự kiện, sớm hơn nếu đã có ấn phẩm, bài đăng, công việc; phần đậm = `P.pc`), khối vàng = ngày diễn ra, đường mảnh = tới hạn báo cáo (G5), hình thoi = mốc G1 đến G5 (`moc95`: các mốc sát nhau dưới 13 điểm ảnh thì ưu tiên mốc bị chậm, G1, G5; thang Tuần thấy đủ).
+  - Bấm mũi tên ⇒ `mo95`: lý do chậm, việc kế tiếp, nguồn, và từng hạng mục (`lan95`): mục có ngày là chấm (gộp cùng ngày kèm số), không có ngày là thanh có phần đã xong. Bấm chấm mở việc hoặc link; bấm dòng mở trang sự kiện.
+  - Thang **Tuần · Tháng · Cả năm** (`eh_ga95`); Tuần cuộn ngang, cột tên đứng yên, vẽ lại giữ chỗ đang xem (`GA95.x`). Điện thoại: thông tin ở trên, thanh ở dưới, thước tháng dính dưới thanh đầu.
+  - Lớp CSS trong biểu đồ dùng tiền tố `g5`; tránh tên ngắn trùng lớp có sẵn (`.lb` đã có nghĩa khác).
+  - Sửa kèm: dữ liệu tải ngầm về (lúc mới mở app) hoặc lỗi đọc mẫu việc làm màn vẽ lại và xoá mất chữ đang gõ trong form. Vẽ lại do tải ngầm nay đi qua `veNen95()` (giữ chữ, ô chọn, con trỏ). **Chỗ nào vẽ lại mà không phải do người dùng bấm ⇒ gọi `veNen95()`, không gọi thẳng `render()`.** Thử: nhóm `go`.
+  - Thử: `node tools/test-v94.cjs gantt` (suy ngày ngược từ vị trí trên màn rồi so với ngày thật). Service worker `ehapp-v95`.
 - **v9.4 (28/12/2026) — GÓP Ý CỦA NHÓM MARKETING: MỘT CÔNG THỨC, MỘT BỘ ĐẾM** (lớp `v9.4` cuối khối mã chính, CSS `v94-css`; máy chủ Event Hub v3.0):
   - **Mỗi sự kiện một kết luận**: phần trăm = `P.pc` (`read6`: mục đã xong trên tổng số mục của mọi nguồn), nhãn = `P.h.t`; quá mốc của một cổng thì nhãn là "Chậm mốc G…, còn n mục" (`P.sk`), không bao giờ là "Đúng tiến độ". **Màn mới phải đọc `pulse6(e).pc` và `.h`, không tự tính từ `stat()`**; `stat()` chỉ để nói về danh sách việc (`dsv94`). "Lẽ ra tới hôm nay" = `ke94`.
   - **Mỗi sự kiện một nhóm** `nhom94`: `up` sắp tới · `qua` đã qua chưa đóng · `dong` · `ktd` không theo dõi · `cn` chưa có ngày · `huy`. Mọi câu "bao nhiêu sự kiện" dùng `dem94()` / `cau94()`; `tracked()` = up + qua.
