@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* bài hướng dẫn (huong-dan.html) mở app trong khung: tách riêng bộ nhớ và mạng trước khi mọi phần khác chạy */ if (/[?&]hd=1/.test(location.search) && /[?&]demo=1/.test(location.search)) document.write('<script src="huong-dan-app.js"><\/script>');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* v9.2: điện thoại đời mới khi xoay ngang rộng 900 đến 960 điểm ảnh, vượt mốc 860 của giao diện điện thoại ⇒ đặt bề rộng trang 844 để vẫn là giao diện điện thoại. Dựa vào hướng của MÀN HÌNH, không dựa vào tỷ lệ khung (bàn phím bật lên làm khung bẹt lại) */
 (function(){ var m = document.querySelector('meta[name="viewport"]'), d = m.content, f = function(){ var a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), o = screen.orientation && screen.orientation.type, ng = o ? /landscape/.test(o) : Math.abs(window.orientation) === 90, c = ng && a <= 500 && b > 860 && window.matchMedia && matchMedia("(pointer:coarse)").matches ? "width=844, viewport-fit=cover" : d; if (m.content !== c) m.content = c; }; try { f(); addEventListener("orientationchange", f); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", f); } catch (e) {} })();</script>
@@ -563,8 +564,8 @@ button.me:hover{background:var(--sunk)}
 .mepop{width:min(300px,92vw);padding:6px}
 .mepop .umh{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:flex;flex-direction:column}
 .mepop .umh span{font-size:12px;color:var(--ink3);word-break:break-all}
-.mepop button[role=menuitem]{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
-.mepop button[role=menuitem]:hover{background:var(--sunk)}
+.mepop [role=menuitem]{text-decoration:none;box-sizing:border-box}.mepop button[role=menuitem],.mepop a[role=menuitem]{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.mepop button[role=menuitem]:hover,.mepop a[role=menuitem]:hover{background:var(--sunk)}
 .mepop button.warn{color:var(--crit);background:var(--crit-bg)}
 .mepop svg{width:16px;height:16px;flex:none}
 @media (max-width:760px){.mepop{position:fixed;left:12px;right:12px;top:64px;width:auto}}
@@ -1202,7 +1203,7 @@ dialog.insthow ol{margin:0 0 14px;padding-left:20px}
 .e4acts{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .e4wrap .msbar{display:none}
 .e4wrap .tfilter{margin-top:0}
-.e4wrap .tfilter .btn.pri{display:none}
+.e4wrap .tfilter .btn.pri:not([data-act="newnote"]){display:none}
 .e4foot{padding:10px 20px;border-top:1px solid #E0E3E6;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink3)}
 @media (max-width:1100px){.e4-st{grid-template-columns:repeat(3,minmax(0,1fr))}.e4-st>div:nth-child(4){border-left:0;padding-left:0}.e4-st>div:nth-child(n+4){border-top:1px solid #E0E3E6}}
 @media (max-width:640px){.e4{padding:12px 14px}.e4-h{font-size:21px}.e4-st{grid-template-columns:repeat(2,minmax(0,1fr))}.e4-st>div{border-left:0!important;padding-left:0!important}.e4tabs .pbody{padding:12px}}
@@ -1956,9 +1957,10 @@ a.c6:hover{background:#E6EFF6}.c6>b{display:block;font-size:14px;font-weight:600
 /* trạng thái lưu */
 .sv6{position:fixed;left:16px;bottom:16px;z-index:320;display:flex;align-items:center;gap:9px;background:#1F3442;color:#fff;border-radius:9px;padding:9px 13px;font-size:13.5px;box-shadow:0 6px 20px rgba(20,40,56,.25)}.sv6[hidden]{display:none}.sv6.err{background:#7A2E1D}.sv6 button{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .sv6 i{width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sv6 .8s linear infinite}.sv6.err i{display:none}@keyframes sv6{to{transform:rotate(1turn)}}
+.hd93{display:flex;align-items:center;gap:7px;margin:0 0 12px;padding:4px 4px 4px 14px;background:#EAF1F6;border-radius:10px;font-size:14px;color:#33485A}.hd93 a{font-weight:600;color:#17405E;text-decoration:underline;text-underline-offset:3px;padding:10px 0}.hd93 button{all:unset;cursor:pointer;margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:#4F5B68}.hd93 button:hover{background:#DCE8F0}.hd93 button:focus-visible{outline:2px solid #2C4A5E}.hd93 svg{width:16px;height:16px}
 /* sửa lỗi cũ: ô "xong" của bảng nhiệt thành khối nên số lệch cột; tên dài đẩy vỡ bảng; ngày theo dd/mm */
 .heat td.c,.heat td.done{display:table-cell}.pvp td.n a{overflow-wrap:anywhere;white-space:normal}
-html.cr6d input[type=date][data-dm]:not(:focus)::before{content:attr(data-dm);flex:1}html.cr6d input[type=date][data-dm]:not(:focus)::-webkit-datetime-edit{display:none}
+html.cr6d input[type=date][data-dm]:not([hidden]){display:inline-flex;align-items:center}html.cr6d input[type=date][data-dm]:not(:focus)::before{content:attr(data-dm);flex:1;min-width:0;white-space:nowrap}html.cr6d input[type=date][data-dm]:not(:focus)::-webkit-datetime-edit{display:none}
 @media (prefers-reduced-motion:reduce){.sv6 i{animation:none}}
 @media (min-width:1181px) and (max-width:1420px){.b6 th.nm,.b6 td.nm{width:21%}.b6 th.dd,.b6 td.dd{width:86px}.b6 th.tl,.b6 td.tl{width:15.5%}.b6 th.s,.b6 td.s{width:67px}.b6 td.s{padding-inline:2px}.b6 td.s *{letter-spacing:0}.b6 td.s .gap,.b6 td.s .st-gap{font-size:12px}.b6 thead th{font-size:12px}}
 @media (min-width:861px) and (max-width:1180px){.b6 th.tl,.b6 td.tl{display:none}.b6 th.nm,.b6 td.nm{width:28%}.ov6{grid-template-columns:minmax(0,1fr)}.ov6>aside{border-left:0;padding:16px 0 0;border-top:1px solid #D6E2E9;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}.ov6>aside>section+section{margin:0;padding:0;border:0}.f6{grid-template-columns:repeat(3,minmax(0,1fr))}.f6>button:nth-child(4){border-left:0}}
@@ -2164,7 +2166,7 @@ var EH_CFG = {
   api: "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec",   /* backend marketing ▸ MKT_EventHub.gs + MKT_EventHubPlus.gs */
   hub: "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec",   /* Training Hub — đăng nhập email + mã */
   img: "https://manimedicalhanoi.github.io/Training-Hub/media/brand/",
-  ver: "9.2"
+  ver: "9.3"
 };
 </script>
 <script src="san-pham.js?v=80"></script>
@@ -3501,7 +3503,7 @@ function notesPanel(e, NT){
 }
 function pNotes(e){
   var NT = notesOf(e.id), can = canNote(e);
-  return '<div class="tfilter"><span class="small muted">' + NT.length + ' buổi họp · mới nhất trước. Gõ @Tên trong biên bản để nhắc người đó (email + thông báo trên Report Hub / CRM).</span><span class="sp"></span>' + (can ? '<button class="btn sm pri" data-act="newnote">' + ic("plus") + "Biên bản mới</button>" : "") + "</div>" +
+  return '<div class="tfilter"><span class="small muted">' + NT.length + ' buổi họp · mới nhất trước. Gõ @Tên trong biên bản để nhắc người đó (email và chuông trên app này).</span><span class="sp"></span>' + (can ? '<button class="btn sm pri" data-act="newnote">' + ic("plus") + "Biên bản mới</button>" : "") + "</div>" +
     (NT.length ? '<ul class="notes">' + NT.map(function(n){ return noteHtml(n); }).join("") + "</ul>" : '<p class="empty">Chưa có biên bản họp nào.</p>');
 }
 function mNote(m){
@@ -3513,7 +3515,7 @@ function mNote(m){
     '<div><label class="fl" for="n-content">Nội dung</label><textarea class="in" rows="6" id="n-content" data-mbox="1" placeholder="Những gì đã thống nhất…  Gõ @ để nhắc tên">' + esc(n ? n.content : "") + "</textarea></div>" +
     '<div><label class="fl" for="n-actions">Việc cần làm sau họp</label><textarea class="in" rows="3" id="n-actions" data-mbox="1" placeholder="Mỗi dòng 1 việc, ví dụ: @Duc Anh gửi KV bản 2 trước thứ 4">' + esc(n ? n.actions : "") + "</textarea>" +
     '<div class="small muted" style="margin-top:4px">Mỗi dòng tự thành <b>1 việc</b> trong hạng mục “Việc sau họp”: @Tên = người làm (không có ⇒ Owner), hạn đọc từ chữ (12/11, thứ 4, T6, ngày mai, tuần sau) — không ghi hạn ⇒ 3 ngày làm việc sau buổi họp.</div></div>' +
-    '<p class="small muted" style="margin:0">Người được @nhắc nhận email và thấy thông báo trên app này, Report Hub hoặc CRM.</p><p class="small" id="n-err" style="color:var(--crit);margin:0"></p></form>' +
+    '<p class="small muted" style="margin:0">Người được @nhắc nhận email và thấy ở chuông trên app này.</p><p class="small" id="n-err" style="color:var(--crit);margin:0"></p></form>' +
     '<div class="mf"><span class="sp"></span><button class="btn" data-act="mclose">Huỷ</button><button class="btn pri" data-act="savenote">' + (n ? "Lưu" : "Thêm biên bản") + "</button></div>";
 }
 function saveNote(btn){
@@ -3951,7 +3953,7 @@ function renderLogin(msg){
     H = '<h1>Đăng nhập</h1><p>Đã đăng nhập Report Hub, CRM hoặc Tender Map trên trình duyệt này thì không cần đăng nhập lại.</p><div class="row2">' +
       '<label class="fl" for="lg-email">Email công ty</label><input class="in" id="lg-email" name="username" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" value="' + esc(em) + '" placeholder="ten@manimedicalhanoi.com">' +
       '<div class="lgnote">Mã 6 số gửi về email công ty. Mỗi máy chỉ nhập mã 1 lần, sau đó tự nhớ.</div>' +
-      '<button class="btn pri" id="lg-go" type="submit">' + (LG.busy ? "Đang gửi mã…" : "Gửi mã đăng nhập") + '</button></div>';
+      '<button class="btn pri" id="lg-go" type="submit">' + (LG.busy ? "Đang gửi mã…" : "Gửi mã đăng nhập") + '</button></div><div class="lgalt" data-hdan><a class="lnk" href="' + hdLink() + '" target="_blank" rel="noopener">Xem hướng dẫn dùng app</a></div>';
   }
   $("#app").innerHTML = '<div class="login"><div class="art"><div class="artflow">' + [["folder", "Kế hoạch"], ["users", "Giao việc"], ["check", "Tiến độ"], ["bell", "Nhắc việc"]].map(function(x, i){ return '<span class="af">' + ic(x[0]) + "<em>" + x[1] + "</em></span>" + (i < 3 ? '<span class="afl"></span>' : ""); }).join("") + '</div><div><i></i><b>Sự kiện MKT</b><span>Kế hoạch · giao việc · tiến độ sự kiện Marketing MMH</span></div></div><div class="fm"><form class="card2" id="lg" autocomplete="on" novalidate>' + H +
     '<p class="err" id="lg-err" role="alert">' + esc(msg || "") + "</p></form></div></div>";
@@ -4468,7 +4470,10 @@ function instHow(){
 function instGo(){ if (INST.ev){ var e = INST.ev; INST.ev = null; e.prompt(); return; } instHow(); }
 document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-install]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); S.pop = null; instGo(); }, true);
 var _mePop34 = mePop;
-mePop = function(){ return _mePop34().replace("<!--mp-->", '<button type="button" role="menuitem" data-install="1">' + ic("download") + "Cài app lên máy</button><!--mp-->"); };
+mePop = function(){ return _mePop34().replace("<!--mp-->", '<a role="menuitem" data-hdan href="' + hdLink() + '" target="_blank" rel="noopener">' + ic("play5") + 'Hướng dẫn dùng app</a><button type="button" role="menuitem" data-install="1">' + ic("download") + "Cài app lên máy</button><!--mp-->"); };
+/* v9.3: bài hướng dẫn huong-dan.html chạy chính app này bằng dữ liệu ví dụ. Lối vào: menu tài khoản, mục Thêm, màn đăng nhập, một dòng nhắc ở Việc của tôi (ẩn được) */
+function hdLink(){ return "huong-dan.html?may=" + (matchMedia("(max-width:860px)").matches ? "p" : "d"); }
+document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest(".hd93 a,.hd93 button"); if (!b) return; LS.set("eh_hd93", "1"); if (b.tagName === "BUTTON") ev.preventDefault(); var p = b.closest(".hd93"); if (p) p.remove(); });
 /* v4.1.2: Hiện / Ẩn sự kiện MẪU ở menu tài khoản (dải vàng chỉ hiện khi đang xem mẫu) */
 var _mePop412 = mePop;
 mePop = function(){ var n = S.D ? S.D.events.filter(function(e){ return e.sample; }).length : 0, h = _mePop412();
@@ -6055,6 +6060,7 @@ vMine = function(){
   var box = '<section class="mgroup tpl6"><h3>Việc theo mẫu chưa xác nhận <small>' + my.length + " việc, không tính là trễ</small></h3><div class=\"card\"><ul class=\"at6\">" + L.slice(0, S.q ? 0 : 12).map(function(e){ var P = pulse6(e); return '<li><span class="t"><a href="#ev-' + esc(e.id) + '">' + esc(e.name) + "</a><small>" + esc(evDates(e)) + (P.past ? ", đã diễn ra" : ", còn " + P.left + " ngày") + " · " + by[e.id].length + ' việc</small></span><button class="btn sm" data-n6="rv6" data-ev="' + esc(e.id) + '">Rà soát nhanh</button></li>'; }).join("") + "</ul></div></section>";
   if (S.q) return h; var i = h.indexOf('<div class="mine"><div>'); return i < 0 ? h + box : h.slice(0, i) + h.slice(i).replace(/<\/div><aside/, box + "</div><aside");
 };
+var _vMine93 = vMine; vMine = function(){ var h = _vMine93.apply(this, arguments), i = h.indexOf('<div class="mine">'); return S.q || i < 0 || LS.get("eh_hd93") ? h : h.slice(0, i) + '<p class="hd93" data-hdan><span>Lần đầu dùng app?</span> <a href="' + hdLink() + '" target="_blank" rel="noopener">Xem hướng dẫn từng bước</a><button type="button" aria-label="Ẩn dòng này">' + ic("x") + "</button></p>" + h.slice(i); };
 
 /* ═════ menu + đường dẫn: Tổng quan · Việc của tôi · Sự kiện · Kế hoạch · MKT Online · Báo cáo ▾ ═════ */
 REP43 = REP43.filter(function(x){ return x[0] !== "cal"; });
@@ -6877,6 +6883,7 @@ boot(false);
     sheet.innerHTML = '<div class="msh-h"><span>Thêm</span><button type="button" class="msh-x" data-m="close" aria-label="Đóng">' + ic("x") + "</button></div>" +
       MORE.map(function(m){ return '<a href="#' + m[0] + '"' + (cur === m[0] ? ' aria-current="page"' : "") + ">" + ic(m[2]) + "<span>" + m[1] + "<small>" + m[3] + "</small></span></a>"; }).join("") + "<hr>" +
       '<button type="button" class="mi" data-m="reload">' + ic("refresh") + "<span>Tải lại dữ liệu<small>" + esc(rl ? (rl.getAttribute("title") || "").replace(/^Tải lại dữ liệu ?·? ?/, "") || "Lấy bản mới nhất từ máy chủ" : "") + "</small></span></button>" +
+      '<a href="huong-dan.html?may=p" target="_blank" rel="noopener" data-hdan>' + X("ic")("play5") + "<span>Hướng dẫn dùng app<small>Xem app tự bấm từng bước</small></span></a>" +
       '<button type="button" class="mi" data-install="1">' + ic("download") + "<span>Cài app lên điện thoại<small>Mở như ứng dụng, không cần gõ địa chỉ</small></span></button>" +
       (app.querySelector('header.top [data-act="settings"]') ? '<button type="button" class="mi" data-act="settings">' + ic("gear") + "<span>Cài đặt<small>Email, nhắc việc, dữ liệu mẫu</small></span></button>" : "") +
       (nS ? '<button type="button" class="mi" data-act="togglesample">' + ic("eye") + "<span>" + (S.hideSample ? "Hiện " + nS + " sự kiện mẫu" : "Ẩn " + nS + " sự kiện mẫu") + "<small>" + (S.hideSample ? "Đang ẩn — số liệu chỉ tính dữ liệu thật" : "Sự kiện có nhãn MẪU, để thử thao tác") + "</small></span></button>" : "");

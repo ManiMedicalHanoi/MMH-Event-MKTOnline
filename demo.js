@@ -419,7 +419,7 @@
         ["name", "kind", "contact", "email", "cc", "quota", "srcKey", "active", "note"].forEach(function(k){ if (k in d) pp[k] = d[k]; }); pp.by = ME.pic; pp.at = now(); log("Thêm / sửa đối tác", pe.id, "", pp.name); return ok({ partner: pp }); }
       if (op === "partner.delete"){ D.partners = D.partners.filter(function(x){ return x.id !== d.pid; }); window.EH_DEMO.data.partners = D.partners; return ok({}); }
       if (op === "rules.save"){ pe.rules = JSON.stringify(d.rules || {}); return ok({ event: pe }); }
-      if (op === "reg.save"){ if ("target" in d) pe.target = +d.target || ""; pe.regUrl = d.regUrl || "";
+      if (op === "reg.save"){ log("Tuyển sinh", pe.id, "", [String(d.regUrl || "") !== String(pe.regUrl || "") ? "Nguồn đăng ký" : "", "target" in d && +d.target !== +pe.target ? "Mục tiêu " + d.target : ""].filter(Boolean).join(" · ")); if (D.reg[pe.id]) D.reg[pe.id].at = now(); pe.updatedAt = now(); pe.updatedBy = ME.pic; if ("target" in d) pe.target = +d.target || ""; pe.regUrl = d.regUrl || "";
         var chk = !pe.regUrl ? null : /\/forms\//.test(pe.regUrl) ? { issue: "Đây là link Form — mở Form ▸ Câu trả lời ▸ Liên kết với Trang tính, rồi dán link file Sheet đó." } : !/\/d\//.test(pe.regUrl) ? { issue: "Link chưa đúng — dán link Google Sheet câu trả lời của Form đăng ký." } : { issue: "", reg: (D.reg[pe.id] || {}).reg || 0, cols: ["time", "phone", "name", "src"], file: "Đăng ký (bản xem trước)", sheet: "Câu trả lời biểu mẫu 1" };
         return ok({ event: pe, reg: D.reg[pe.id] || null, check: chk }); }
       if (op === "notice.many"){ var lot = uid("L"), kq = [], stM = pStats(pe), khM = ((D.reg[pe.id] || {}).f || {}).kh, sum = function(k, i){ return khM ? khM.o[k][i] : 0; }, snapM = JSON.stringify({ r: stM.reg, t: stM.target, tt: 1, ck: 1, ok: sum("m", 0) + sum("n", 0) + sum("k", 0) + sum("u", 0), cho: sum("m", 1) + sum("n", 1) + sum("k", 1) + sum("u", 1), m: sum("m", 0) + sum("m", 1), n: sum("n", 0) + sum("n", 1) });
@@ -534,7 +534,7 @@
       if (d.status === "Chờ duyệt" && st0 !== "Chờ duyệt") mail(e3.Owner, "review", e3, tk, "Chờ duyệt: " + tk.title);
       if (st0 === "Chờ duyệt" && /Đang làm|Chưa làm/.test(d.status || "")) mail(tk.pic, "return", e3, tk, "Cần chỉnh sửa: " + tk.title);
       log("Cập nhật việc", tk.eventId, tk.id, tk.title + " · " + Object.keys(d).filter(function(k){ return k !== "id" && k !== "notify"; }).map(function(k){ return k + " → " + d[k]; }).join(" · ")); return reply({ task: tk }); }
-    if (op === "link.add"){ var f2 = { id: uid("F"), eventId: d.eventId, taskId: d.taskId || "", kind: "link", name: /facebook/i.test(d.url) ? "Bài đăng Facebook" : d.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0], url: d.url, by: ME.pic, at: now() };
+    if (op === "link.add"){ var f2 = { id: uid("F"), eventId: d.eventId, taskId: d.taskId || "", kind: "link", name: d.name ? d.name : /facebook/i.test(d.url) ? "Bài đăng Facebook" : d.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0], url: d.url, by: ME.pic, at: now() };
       D.files.push(f2); log("Thêm link", d.eventId, f2.taskId, f2.url); return ok({ file: f2 }); }
     if (op === "file.delete"){ D.files = D.files.filter(function(f){ return f.id !== d.id; }); window.EH_DEMO.data.files = D.files; return ok({}); }
     return ok({ ok: false, error: "op không hợp lệ" });
