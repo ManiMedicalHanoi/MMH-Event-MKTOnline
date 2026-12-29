@@ -10,6 +10,8 @@ window.DK_HOI = (function () {
     cm: ["Nha khoa tổng quát", "Nội nha", "Nha chu", "Phục hình", "Chỉnh nha", "Cấy ghép", "Phẫu thuật nha khoa", "Ngoại răng hàm mặt", "Nha khoa trẻ em", "Kỹ thuật viên nha khoa", "Điều dưỡng", "Sinh viên nha khoa"],
     tinh: ["Hà Nội", "TP. Hồ Chí Minh", "Hải Phòng", "Đà Nẵng", "Huế", "Cần Thơ", "An Giang", "Bắc Ninh", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Tĩnh", "Hưng Yên", "Khánh Hòa", "Lai Châu", "Lạng Sơn", "Lào Cai", "Lâm Đồng", "Nghệ An", "Ninh Bình", "Phú Thọ", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sơn La", "Tây Ninh", "Thái Nguyên", "Thanh Hóa", "Tuyên Quang", "Vĩnh Long"],
     KD: KD,
+    /* trang Facebook mời theo dõi ở trang cảm ơn, theo chuyên khoa của sự kiện. GIỐNG NS.FB (mmh-backend ▸ survey ▸ MMH_SurveyNative.gs) */
+    fb: { rhm: { ten: "MANI Dental", u: "https://www.facebook.com/share/1GQTtanSu9/" }, mat: { ten: "MANI Ophthalmic", u: "https://www.facebook.com/share/1KCCXDVW8x/" } },
     /* t: 1 = chọn một, n = chọn nhiều; kh = có ô Khác; hoi = chỉ hỏi khi có dùng sản phẩm; toi = chọn tối đa */
     ks: {
       composite: { ten: "Composite", L: [
