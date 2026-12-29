@@ -89,12 +89,13 @@ var API = "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40M
     document.title = e.name + " · Cập nhật đăng ký · MANI Medical Hanoi";
     var h = '<span class="kick">' + esc(e.type || "Sự kiện") + (d.sample ? " · DỮ LIỆU MẪU" : "") + "</span><h1>" + esc(e.name) + '</h1><p class="sub">' + esc(dmy(e.start) + (e.end && e.end !== e.start ? " – " + dmy(e.end) : "")) +
       (e.venue || e.city ? " · " + esc([e.venue, e.city].filter(Boolean).join(", ")) : "") + (left != null && left >= 0 ? " · còn <b>" + left + " ngày</b>" : "") + "</p>";
-    h += '<div class="card"><h2>Tình hình đăng ký</h2><div class="grid"><div class="t"><span>Tổng số đăng ký</span><b>' + d.reg + "</b><small>" + (d.target ? "mục tiêu " + d.target + " · đạt " + d.pct + "%" : "") + "</small></div>" +
+    if (d.can === 0) h += '<div class="card"><h2>Thông tin sự kiện</h2><p>Sự kiện này không cần đăng ký trước. Mọi thay đổi về ngày, giờ, địa điểm sẽ được thông báo qua email.</p></div>';
+    else h += '<div class="card"><h2>Tình hình đăng ký</h2><div class="grid"><div class="t"><span>Tổng số đăng ký</span><b>' + d.reg + "</b><small>" + (d.target ? "mục tiêu " + d.target + " · đạt " + d.pct + "%" : "") + "</small></div>" +
       '<div class="t"><span>Nhịp cần đạt hôm nay</span><b>' + (d.target ? "≈ " + d.paceN : "—") + "</b><small>" + (d.target ? (d.reg >= d.paceN ? "đang đạt nhịp" : "còn thiếu " + Math.max(0, d.paceN - d.reg)) : "") + "</small></div>" +
       '<div class="t"><span>Đã xác nhận tham dự</span><b>' + (d.conf || "—") + "</b><small></small></div></div>" + bar(d.reg, d.target, d.paceN) + "</div>";
-    if (P.n != null || P.quota) h += '<div class="card"><h2>Đăng ký qua ' + esc(P.name) + '</h2><div class="mine"><span class="n">' + (P.n == null ? "—" : P.n) + (P.quota ? "<span> / chỉ tiêu " + P.quota + "</span>" : "") + "</span>" +
+    if (d.can !== 0 && (P.n != null || P.quota)) h += '<div class="card"><h2>Đăng ký qua ' + esc(P.name) + '</h2><div class="mine"><span class="n">' + (P.n == null ? "—" : P.n) + (P.quota ? "<span> / chỉ tiêu " + P.quota + "</span>" : "") + "</span>" +
       (P.quota && P.n != null ? '<span class="lg">' + Math.round(P.n / P.quota * 100) + "% chỉ tiêu</span>" : "") + "</div>" + (P.quota && P.n != null ? bar(P.n, P.quota) : "") + "</div>";
-    h += chart(d);
+    if (d.can !== 0) h += chart(d);
     h += "<footer>Số liệu cập nhật " + (d.at ? "lúc " + esc(String(d.at).replace("T", " ").slice(0, 16)) : "định kỳ") + ". Trang này chỉ hiển thị số đếm, không có thông tin cá nhân của khách hàng.<br>Liên hệ: " + esc(d.owner || "Marketing") + " — Marketing, MANI Medical Hanoi (trả lời email thông báo đã nhận).</footer>";
     $("#m").innerHTML = h;
   }

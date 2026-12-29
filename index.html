@@ -2228,6 +2228,20 @@ a.sk94{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;text-decor
 .g5lg{padding:10px 12px}.cardp>.g5{margin:0 -16px}}
 @media (prefers-reduced-motion:reduce){.g5x .ico{transition:none}}
 </style>
+<style id="v96-css">
+/* v9.6 — nút Có / Không cần tuyển sinh, nguồn số đăng ký có mô tả và bộ lọc */
+.c96{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 18px}.c96 .sg8{margin:0;flex:0 1 auto}.c96 .sg8 button{display:inline-flex;gap:7px;align-items:center;justify-content:center;padding:0 16px;white-space:nowrap}.c96 .sg8 .ico{width:15px;height:15px}.c96 p{margin:0;font-size:13.5px;line-height:1.5;color:#4F5B68;flex:1 1 300px}.c96 p b{color:#22384A}
+.sg8 button:focus-visible{outline:3px solid #5A84A6;outline-offset:1px}
+.f96t .sg8{margin:0 0 5px;max-width:460px}.f96t small{font-size:12.5px;color:#5F6F7C}
+.rg96{padding:16px}.ta96 p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#232C36}.ta96 .so{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin-bottom:10px;font-size:15px}.ta96 .so b{font-size:26px;line-height:1;color:#22384A}.ta96 .so span{font-size:13.5px;color:#4F5B68;margin-left:6px}
+.ta96 dl{margin:0 0 10px;display:grid;gap:5px}.ta96 dl div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.45}.ta96 dt{color:#4F5B68}.ta96 dd{margin:0;color:#232C36;overflow-wrap:anywhere}
+.ta96 .loi{color:#8C2F1B;font-weight:600}.ta96 .nho{color:#6B4400}.ta96 .xt{display:inline-block;margin:0 0 8px;padding:3px 9px;border-radius:5px;background:#FBE9B7;color:#4A3300;font-size:12.5px;font-weight:600}
+.f96{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;padding-top:14px;border-top:1px solid #DCE6ED}.f96 .r{grid-column:1/-1}.f96 .in{width:100%;min-height:42px}.f96 select.in{text-overflow:ellipsis}.f96 .nut70{grid-column:1/-1;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.hd96{margin-top:14px;font-size:13.5px;color:#4F5B68}.hd96 summary{cursor:pointer;font-weight:600;color:#2C4A5E;min-height:28px}.hd96 ul{margin:6px 0 0;padding-left:18px;line-height:1.55}.hd96 li{margin:0 0 4px}
+.p96{margin:0 0 12px}.ng91.t96{margin-top:3px;overflow-wrap:anywhere}.nb9.k96{font-size:13.5px;white-space:nowrap}
+@media (max-width:640px){.c96 .sg8{flex:1 1 100%}.c96 .sg8 button{padding:0 8px;font-size:13.5px}.f96{grid-template-columns:repeat(2,minmax(0,1fr))}.ta96 dl div{grid-template-columns:92px minmax(0,1fr)}.rg96{padding:13px}}
+.rule[hidden]{display:none}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2237,7 +2251,7 @@ var EH_CFG = {
   api: "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec",   /* backend marketing ▸ MKT_EventHub.gs + MKT_EventHubPlus.gs */
   hub: "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec",   /* Training Hub — đăng nhập email + mã */
   img: "https://manimedicalhanoi.github.io/Training-Hub/media/brand/",
-  ver: "9.5"
+  ver: "9.6"
 };
 </script>
 <script src="san-pham.js?v=80"></script>
@@ -3909,11 +3923,11 @@ document.addEventListener("click", function(ev){
     if (!v.start){ err.textContent = "Cần ngày bắt đầu."; $("#f-start").focus(); return; }
     if (v.end && v.end < v.start){ err.textContent = "Ngày kết thúc trước ngày bắt đầu."; return; }
     btn.disabled = true; btn.textContent = "Đang lưu…";
-    if (!S.modal.id){ var data = {}; ["name", "type", "start", "end", "city", "venue", "organizer", "target", "budgetPlan", "purpose", "kpi", "audience", "products", "cover", "Owner", "Digital", "Design", "Trade", "Sales"].forEach(function(k){ if (v[k] != null) data[k] = v[k]; });
+    if (!S.modal.id){ var data = {}; ["name", "type", "start", "end", "city", "venue", "organizer", "target", "budgetPlan", "purpose", "kpi", "audience", "products", "cover", "regOn", "Owner", "Digital", "Design", "Trade", "Sales"].forEach(function(k){ if (v[k] != null) data[k] = v[k]; });
       data.end = v.end || v.start; data.template = v.template !== false; data.notify = v.notify !== false;
       addEvent(data).catch(function(x){ btn.disabled = false; btn.textContent = "Tạo sự kiện"; err.textContent = x.message; }); return; }
     var e0 = evById(S.modal.id), patch = {};
-    ["name", "type", "start", "end", "city", "venue", "target", "actual", "budgetPlan", "budgetActual", "state", "follow", "purpose", "kpi", "audience", "products", "cover", "Owner", "Digital", "Design", "Trade", "Sales"].forEach(function(k){ if (v[k] != null && String(v[k]) !== String(e0[k] == null ? "" : e0[k])) patch[k] = k === "end" ? (v.end || v.start) : v[k]; });
+    ["name", "type", "start", "end", "city", "venue", "target", "actual", "budgetPlan", "budgetActual", "state", "follow", "purpose", "kpi", "audience", "products", "cover", "regOn", "Owner", "Digital", "Design", "Trade", "Sales"].forEach(function(k){ if (v[k] != null && String(v[k]) !== String(e0[k] == null ? "" : e0[k])) patch[k] = k === "end" ? (v.end || v.start) : v[k]; });
     if (patch.end === e0.end) delete patch.end;
     S.modal = null; if (Object.keys(patch).length) saveEvent(e0.id, patch, "Đã lưu thông tin sự kiện"); else render(); return;
   }
@@ -4173,14 +4187,14 @@ function gates(e){
   var left = function(n, role, lab){ var lim = dS ? iso(addD(dS, -n)) : "", k = dS ? L.filter(function(t){ return t.due && t.due <= lim && t.status !== "Xong" && (!role || t.role === role); }).length : 0;
     return { t: k ? k + " việc " + lab + " (hạn ≤ D−" + n + ") chưa xong" : "Việc " + lab + " đến D−" + n + " đã xong", ok: !k }; };
   var C = {
-    G1: [{ t: "Đủ đội sự kiện (phụ trách chính và ít nhất 2 vai trò)", ok: !!e.Owner && roles >= 3, fix: "team" }, { t: "Có mục tiêu số khách", ok: st.target > 0, fix: "reg" },
+    G1: [{ t: "Đủ đội sự kiện (phụ trách chính và ít nhất 2 vai trò)", ok: !!e.Owner && roles >= 3, fix: "team" }, canTs(e) ? { t: "Có mục tiêu số khách", ok: st.target > 0, fix: "reg" } : null,
          task("File kế hoạch tổng quan", /ke hoach tong quan|file ke hoach/, /^hop duyet ke hoach/, "Họp duyệt kế hoạch tổng thể"),
          task("Chốt KOL (hợp đồng, lịch di chuyển)", /hop dong kol/), task("Phân công công việc", /phan cong cong viec|chia viec/, /^phan cong nhan su|^phan chia nhiem vu|^thong nhat phuong an/, "Phân công nhân sự, chia việc với đối tác"),
-         task("Form đăng ký (khảo sát trước, đồng ý dữ liệu)", /form dang ky/), expo(e) ? null : { t: "Kết nối file đăng ký (ghi rõ nguồn từng khách)", ok: st.via === "file", fix: "reg" },
+         canTs(e) ? task("Form đăng ký (khảo sát trước, đồng ý dữ liệu)", /form dang ky/) : null, !canTs(e) ? null : { t: "Kết nối file đăng ký (ghi rõ nguồn từng khách)", ok: st.via === "file", fix: "reg" },
          e.npp || nP ? { t: "Khai báo đối tác / NPP nhận thông báo", ok: nP > 0, fix: "partners" } : null],
     G2: [left(7, "Design", "ấn phẩm & in ấn"), web ? null : left(7, "Trade", "hậu cần (địa điểm, đồ MKT, gửi đồ)")],
     G3: [task("Họp với NPP (muộn nhất D−3)", /hop voi npp/), task("Rà soát dữ liệu khách", /ra soat danh sach|ra soat du lieu/),
-         st.target && st.via === "file" ? { t: "Đăng ký ≥ 80% mục tiêu (" + st.reg + "/" + st.target + ")", ok: st.reg >= st.target * .8, fix: "reg" } : null, left(3, "", "chuẩn bị")],
+         canTs(e) && st.target && st.via === "file" ? { t: "Đăng ký ≥ 80% mục tiêu (" + st.reg + "/" + st.target + ")", ok: st.reg >= st.target * .8, fix: "reg" } : null, left(3, "", "chuẩn bị")],
     G4: [task(web ? "Báo cáo người tham dự Zoom" : "Check-in có chữ ký", /check in|check-in/, /^check in|^thu lead/, expo(e) ? "Thu lead có đồng ý dữ liệu" : ""), task("Khảo sát sau sự kiện", /khao sat/, /^khao sat|khach lam khao sat/), { t: "Có số khách tham dự", ok: (+e.actual || 0) > 0 || st.conf > 0 }],
     G5: [task("Đối chiếu dữ liệu khách", /doi chieu du lieu/), task("Báo cáo sự kiện", /bao cao su kien/, /^lap bao cao/), task("Email báo cáo toàn MMH", /email bao cao/),
          L.some(function(t){ return /follow|chuyen doi|lien he lan dau/.test(nrm(t.title)); }) ? { t: "Số khách đã chăm sóc đã nhập", ok: L.some(function(t){ return (parseFloat(t.fuTotal) || 0) > 0; }) || (!!quaEv(e) && L.every(function(t){ return !/follow|chuyen doi|lien he lan dau/.test(nrm(t.title)) || t.status === "Xong"; })) } : null,
@@ -5595,7 +5609,7 @@ vPresent = function(){
     var r = regStats(e), act = +e.actual || +((lnk(e) || {}).off || {}).aPart || 0, fT = 0, fD = 0, s = stat(tasksOf(e.id)); leafs(e.id).forEach(function(t){ fT += +t.fuTotal || 0; fD += +t.fuDone || 0; });
     var fu = Array.prototype.filter.call(box.children, function(x){ return /^Chăm sóc sau/.test(x.firstChild.textContent); })[0], fuB = fu && fu.querySelector("b").textContent, fuS = fu && fu.querySelector("small");
     var mx = Math.max(r.target, r.reg, act, fT, 1), row = function(l, v, of, cl){ return '<div class="fn5r"><span>' + l + '</span><span class="fn5b">' + (of ? '<i class="of" style="width:' + (of / mx * 100).toFixed(1) + '%"></i>' : "") + '<i class="' + cl + '" style="width:' + (v / mx * 100).toFixed(1) + '%"></i></span><b class="num">' + (v || of ? v + (of ? "<small>/" + of + "</small>" : "") : "chưa có số") + "</b></div>"; };
-    box.className = "fn5"; box.innerHTML = '<div class="fn5l">' + row("Đăng ký", r.reg, r.target, "a") + row("Tham dự", act, 0, "b") + row("Đã liên hệ", fD, fT, "c") + '</div><div class="fn5t"><div class="ds" role="img" aria-label="' + s.done + "/" + s.total + ' việc xong">' + dots5(live5(tasksOf(e.id))) + '</div><p><b class="num">' + s.done + "/" + s.total + "</b> việc xong" + (s.over ? ', <span class="crit">' + s.over + " trễ</span>" : "") + (/\d/.test(fuB || "") ? '<br><b class="num">' + esc(fuB) + "</b> việc chăm sóc sau sự kiện" + (fuS ? ", " + esc(fuS.textContent) : "") : "") + "</p></div>";
+    box.className = "fn5"; box.innerHTML = '<div class="fn5l">' + (r.off ? "" : row("Đăng ký", r.reg, r.target, "a")) + row("Tham dự", act, 0, "b") + row("Đã liên hệ", fD, fT, "c") + '</div><div class="fn5t"><div class="ds" role="img" aria-label="' + s.done + "/" + s.total + ' việc xong">' + dots5(live5(tasksOf(e.id))) + '</div><p><b class="num">' + s.done + "/" + s.total + "</b> việc xong" + (s.over ? ', <span class="crit">' + s.over + " trễ</span>" : "") + (/\d/.test(fuB || "") ? '<br><b class="num">' + esc(fuB) + "</b> việc chăm sóc sau sự kiện" + (fuS ? ", " + esc(fuS.textContent) : "") : "") + "</p></div>";
   });
   return w.innerHTML;
 };
@@ -5749,11 +5763,12 @@ function pulse6(e){
   /* tuyển sinh */
   var r = regStats(e), R = { k: "reg", items: T.reg.slice(), n: r.reg, m: r.target, late: 0, next: "", u: e.regUrl || (L.cust || {}).url || "" };
   if (r.reg || r.target){ R.st = r.target ? (r.reg >= r.target ? "ok" : past ? "on" : r.low || (left <= 7 && r.reg < r.target * .7) ? "late" : "on") : past ? "ok" : "on"; R.tx = r.target ? r.reg + "/" + r.target : r.reg + ""; R.note = r.target ? "" : "chưa đặt mục tiêu"; if (!r.reg && !past){ R.st = left > LEAD6.reg ? "wait" : "gap"; } }
-  else if (fair || past){ R.st = fair && !past ? "na" : "none"; R.tx = "–"; }
+  else if (!canTs(e) || past){ R.st = !canTs(e) && !past ? "na" : "none"; R.tx = "–"; }
   else if (left > LEAD6.reg){ R.st = "wait"; R.tx = fmt(iso(addD(sd, -LEAD6.reg))); } else { R.st = "gap"; R.tx = "chưa có"; }
   if (past){ R.st = r.reg ? "ok" : "none"; if (!r.reg) R.tx = "–"; }
   if (R.items.some(function(x){ return x.st === "late"; }) && since <= 30){ R.late = R.items.filter(function(x){ return x.st === "late"; }).length; if (R.st !== "ok" || !past) R.st = "late"; }
-  out.reg = R;
+  if (String(e.regOn || "").trim() === "Không"){ R.st = "na"; R.tx = "–"; R.n = R.m = R.late = 0; R.items = []; R.note = ""; }   /* v9.6 */
+  out.reg = R; out.can = canTs(e);
   /* ấn phẩm: ORDER REPORT + ấn phẩm đang duyệt ở MKT Online */
   var ds = (L.designs || []).filter(function(d){ return !/cancel|hu[yỷ]/i.test(d.st || ""); }).map(function(d){ var dn = /complete|hoàn thành|xong/i.test(d.st || "") || !!d.done; return { t: d.type || d.task, d: d.dl || "", st: dn ? "done" : d.dl && d.dl < TISO ? "late" : "open", x: [+d.qty > 1 ? d.qty + " bản" : "", dn ? (d.done ? "xong " + fmt(d.done) : "xong") + (/late/i.test(d.chk || "") ? ", trễ hạn" : "") : d.st || "đang làm", d.pic].filter(Boolean).join(" · "), u: d.lk || L.designsUrl }; });
   var ap = apList().filter(function(a){ return a.eventId === e.id; }), apx = function(a){ return { t: a.title, d: a.due || "", st: /^Đã/.test(a.status) ? "done" : "open", x: a.status + (a.by ? " · " + a.by : ""), apv: a.id }; };
@@ -5809,11 +5824,11 @@ gates = function(e){
   var ev = function(g, t, ok, fix){ var i = g.crit.map(function(c){ return c.t; }).indexOf(t); if (i >= 0){ if (ok) g.crit[i].ok = true; } else g.crit.push({ t: t, ok: ok, fix: fix || "", nd: !ok }); };
   G.forEach(function(g){
     if (g.k === "G1"){ g.crit = g.crit.filter(function(c){ return !/^File kế hoạch|^Kết nối file đăng ký|^Form đăng ký|^Chốt KOL/.test(c.t) || c.ok; });
-      ev(g, "Có file kế hoạch", !!P.purl, ""); if (!P.fair) ev(g, "Đã có báo cáo viên", !!P.kol, ""); if (!P.fair) ev(g, "Đã mở đăng ký", P.reg.n > 0, "reg"); }
+      ev(g, "Có file kế hoạch", !!P.purl, ""); if (!P.fair) ev(g, "Đã có báo cáo viên", !!P.kol, ""); if (P.can) ev(g, "Đã mở đăng ký", P.reg.n > 0, "reg"); }
     if (g.k === "G2"){ g.crit = g.crit.filter(function(c){ return !/^Việc (ấn phẩm|hậu cần)/.test(c.t) || has(/ấn phẩm/.test(c.t) ? "art" : "logi"); });
       var pre = P.art.items.filter(function(x){ return !x.id && (!x.d || !e.start || x.d <= e.start); }); ev(g, pre.length ? "Ấn phẩm " + pre.filter(function(x){ return x.st === "done"; }).length + "/" + pre.length : "Có đơn ấn phẩm", pre.length > 0 && pre.every(function(x){ return x.st === "done"; }), "");
       if (!P.web) ev(g, P.logi.m ? "Hậu cần " + P.logi.n + "/" + P.logi.m : "Có checklist hậu cần", P.logi.st === "ok" || (P.past && P.logi.n > 0), ""); }
-    if (g.k === "G3"){ g.crit = g.crit.filter(function(c){ return !/^Việc chuẩn bị/.test(c.t) || L.length; }); if (!P.fair) ev(g, "Có danh sách khách đăng ký", P.reg.n > 0, "reg"); if (!g.crit.length) g.crit.push({ t: "Đã qua các mốc chuẩn bị", ok: P.past || P.left <= 0 }); }
+    if (g.k === "G3"){ g.crit = g.crit.filter(function(c){ return !/^Việc chuẩn bị/.test(c.t) || L.length; }); if (P.can) ev(g, "Có danh sách khách đăng ký", P.reg.n > 0, "reg"); if (!g.crit.length) g.crit.push({ t: "Đã qua các mốc chuẩn bị", ok: P.past || P.left <= 0 }); }
     if (g.k === "G4") g.crit.forEach(function(c){ if (/^Có số khách tham dự/.test(c.t)) c.ok = P.act > 0; });
     if (g.k === "G5"){ ev(g, "Đã ghi báo cáo, đánh giá", !!P.rv, ""); }
     if (P.past && /^G[123]$/.test(g.k)) g.crit.forEach(function(c){ c.ok = true; });   /* đã diễn ra ⇒ các cổng trước sự kiện coi như đã qua */
@@ -5880,7 +5895,7 @@ function clean6(){   /* những điểm dữ liệu cần kiểm tra — dùng c
       if (oa.name && ob.name && sim6(nk(a.raw6), nk(ob.name)) > sim6(nk(a.raw6), nk(oa.name)) && sim6(nk(b.raw6), nk(oa.name)) >= sim6(nk(b.raw6), nk(ob.name))) o.sus.push({ a: a, b: b, w: "Hai sự kiện cùng ngày đang nối chéo dòng của nhau ở file MKT Offline." });
       else if (!oa.name !== !ob.name && (sim6(nk(a.raw6 + " " + (a.offlineName || "")), nk(b.raw6 + " " + (b.offlineName || ""))) >= .3 || nk(a.raw6).some(function(w){ return w.length >= 3 && nk(b.raw6).indexOf(w) >= 0; }))) o.sus.push({ a: a, b: b, w: "Cùng ngày, tên gần giống nhau và một bản không có dòng ở file MKT Offline." });
       else if (oa.start && oa.start !== a.start && ob.start === b.start) o.sus.push({ a: a, b: b, w: "Cùng ngày, một bản đang nối với dòng ngày khác ở file MKT Offline." }); }); });
-  up.forEach(function(r){ if (r.P.past || r.e.sample) return; if (!r.P.purl && r.P.left <= 60) o.file.push(r); if (!r.P.reg.m && !r.P.fair && r.P.left <= 60) o.tgt.push(r); if (!r.e.Owner) o.own.push(r); });
+  up.forEach(function(r){ if (r.P.past || r.e.sample) return; if (!r.P.purl && r.P.left <= 60) o.file.push(r); if (!r.P.reg.m && r.P.can && r.P.left <= 60) o.tgt.push(r); if (!r.e.Owner) o.own.push(r); });
   o.n = o.dup.length + o.sus.length + o.date.length + o.file.length + o.tgt.length + o.own.length; return o;
 }
 var FL6 = [["all", "Đang theo dõi", "mọi sự kiện chưa đóng"], ["m30", "Trong 30 ngày tới", "gồm sự kiện đang diễn ra"], ["crit", "Trễ hoặc chậm mốc", "hạng mục trễ hạn, cổng quá mốc"], ["gap", "Thiếu dữ liệu", "đã tới kỳ mà nguồn chưa có"], ["nolist", "Chưa có danh sách việc", "diễn ra trong 75 ngày"], ["past", "Đã diễn ra, chưa đóng", ""]];
@@ -5966,12 +5981,12 @@ function lanes6(e, P, G){
 function strm6(e, P, k){
   var x = P[k], open = S.s6 === k || (B6.s6 || {})[e.id + k], I = x.items.slice().sort(function(a, b){ var o = { late: 0, open: 1, done: 2 }; return o[a.st] - o[b.st] || ((a.d || "9") < (b.d || "9") ? -1 : 1); }), lim = open ? 99 : 4, L = I.slice(0, lim);
   var go = { reg: "reg", art: "files", post: "files", logi: "mkt", plan: "mkt" }[k], extra = "";
-  if (k === "reg"){ var r = regStats(e); extra = '<div class="rgv6"><div class="rg6"><b class="num">' + r.reg + "</b><span>khách đăng ký</span></div>" + vessel6(r, P.past) + "</div>" + (!r.target && canEv(e) ? '<form class="tg6" data-tgt="' + esc(e.id) + '"><label for="tg6-' + esc(e.id) + '">Mục tiêu khách</label><input class="in" id="tg6-' + esc(e.id) + '" type="number" min="1" inputmode="numeric" value="' + (tgtHint6(e) || "") + '" placeholder="Ví dụ: 40"><button class="btn sm pri">Lưu</button>' + (tgtHint6(e) ? "<small>theo file kế hoạch</small>" : "") + "</form>" : ""); }
+  if (k === "reg" && x.st !== "na"){ var r = regStats(e); extra = '<div class="rgv6"><div class="rg6"><b class="num">' + r.reg + "</b><span>khách đăng ký</span></div>" + vessel6(r, P.past) + "</div>" + (!r.target && canEv(e) ? '<form class="tg6" data-tgt="' + esc(e.id) + '"><label for="tg6-' + esc(e.id) + '">Mục tiêu khách</label><input class="in" id="tg6-' + esc(e.id) + '" type="number" min="1" inputmode="numeric" value="' + (tgtHint6(e) || "") + '" placeholder="Ví dụ: 40"><button class="btn sm pri">Lưu</button>' + (tgtHint6(e) ? "<small>theo file kế hoạch</small>" : "") + "</form>" : ""); }
   if (k === "day" && P.past && P.act) extra = crowd6v(P.reg.n, P.act);
   var li = function(i){ var inn = '<i class="st6 ' + i.st + '">' + (i.st === "done" ? ic("check") : "") + '</i><span class="t"><b>' + esc(i.t) + "</b><small>" + esc(i.x || "") + (i.d && !/ngày|đăng|dự kiến|xong/.test(i.x || "") ? (i.x ? " · " : "") + "hạn " + fmt(i.d) : "") + (i.st === "late" && i.d ? '<em> · trễ ' + days(d0(i.d), TODAY) + " ngày</em>" : "") + "</small></span>";
     return "<li>" + (i.id ? '<button type="button" class="lk6" data-open="' + esc(i.id) + '">' + inn + "</button>" : i.act ? '<button type="button" class="lk6" data-n6="' + i.act + '" data-ev="' + esc(e.id) + '">' + inn + "</button>" : i.apv ? '<a class="lk6" href="#apv-' + esc(i.apv) + '">' + inn + "</a>" : i.u ? '<a class="lk6" href="' + esc(i.u) + '" target="_blank" rel="noopener">' + inn + "</a>" : '<span class="lk6">' + inn + "</span>") + "</li>"; };
   return '<section class="s6 ' + x.st + (S.s6 === k ? " on" : "") + '" id="s6-' + k + '"><div class="h">' + ic(IC6[k]) + "<h3>" + N6[k] + '</h3><span class="w6 ' + x.st + '">' + WK6[x.st] + (x.m && k !== "reg" ? " " + x.n + "/" + x.m : "") + "</span></div>" + extra +
-    (L.length ? "<ul>" + L.map(li).join("") + "</ul>" : k === "reg" ? "" : '<p class="em">' + ({ gap: "Nguồn chưa có dữ liệu cho sự kiện này.", wait: "Chưa tới kỳ chuẩn bị" + (/\d/.test(x.tx) ? ", bắt đầu từ " + x.tx : "") + ".", na: "Loại sự kiện này không cần.", none: "Không ghi nhận dữ liệu." }[x.st] || "") + "</p>") +
+    (L.length ? "<ul>" + L.map(li).join("") + "</ul>" : k === "reg" && x.st !== "na" ? "" : '<p class="em">' + ({ gap: "Nguồn chưa có dữ liệu cho sự kiện này.", wait: "Chưa tới kỳ chuẩn bị" + (/\d/.test(x.tx) ? ", bắt đầu từ " + x.tx : "") + ".", na: k === "reg" ? "Sự kiện này không cần tuyển sinh." : "Loại sự kiện này không cần.", none: "Không ghi nhận dữ liệu." }[x.st] || "") + "</p>") +
     '<div class="f">' + (I.length > 4 ? '<button type="button" class="btn sm ghost" data-s6x="' + k + '">' + (open ? "Thu gọn" : "Xem cả " + I.length + " mục") + "</button>" : "") + '<span class="src">Nguồn: ' + (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + SRC6[k] + "</a>" : SRC6[k]) + "</span>" + (go ? '<button type="button" class="btn sm ghost" data-tab="' + go + '">Chi tiết</button>' : "") + "</div></section>";
 }
 function over6(e, P, G, s, boss){
@@ -7190,6 +7205,125 @@ function veNen95(){
   if (s) try { a = document.getElementById(s[0]); if (a && a === document.activeElement) a.setSelectionRange(s[1], s[2]); } catch(x){}
 }
 /* /v9.5 */
+/* ═════ v9.6 (29/12/2026) — SỐ ĐĂNG KÝ VÀ TÊN KHÁCH CHẠY THEO EVENT NAME, TUYỂN SINH LÀ TUỲ CHỌN (nhóm Marketing góp ý) ═════
+   ① canTs(e): sự kiện có cần tuyển sinh không, GIỐNG HỆT ehrCan_ ở máy chủ. EVENTS.regOn = Có | Không | trống (triển lãm = không, loại khác = có).
+      Không cần ⇒ luồng Tuyển sinh "Không áp dụng", không tính vào % hoàn thành, bỏ các điều kiện về đăng ký ở cổng kiểm soát, không nhắc chậm.
+   ② Nguồn số đăng ký: mô tả đang đếm khách nào (EVENT NAME, tab, file, ngày đăng ký, số dòng không tính) và bộ lọc: chọn tên trong file, đăng ký từ ngày, đến ngày.
+      Đổi bộ lọc là xem thử ngay (ehRegXem, không lưu); bấm Lưu mới ghi EVENTS.regUrl, regLoc, target. Danh sách khách ở phòng 3D dùng cùng bộ lọc. */
+function canTs(e){ var v = String(e.regOn || "").trim(); return v === "Có" || (v !== "Không" && !expo(e)); }
+/* tắt hẳn, hoặc triển lãm chưa có số đăng ký, chưa đặt mục tiêu ⇒ các màn chỉ ghi "Không cần tuyển sinh" */
+function tatTs(e){ if (canTs(e)) return false; if (String(e.regOn || "").trim() === "Không") return true; var x = regOf(e) || {}; return !(x.via || +x.reg || +x.tgt || +e.target || +((lnk(e) || {}).off || {}).tPart); }
+var _regStats95 = regStats; regStats = function(e){ var r = _regStats95(e); return tatTs(e) ? Object.assign(r, { off: 1, target: 0, reg: 0, conf: 0, pct: 0, paceN: 0, pacePct: 0, low: false, via: "", x: {}, byP: r.byP.map(function(b){ return { id: b.id, name: b.name, quota: b.quota, n: null, p: b.p }; }) }) : r; };
+
+/* ── ① nút Có / Không cần tuyển sinh ── */
+function cong96(e){
+  var c = canTs(e), boss = canEv(e), t = c ? "App theo dõi số khách đăng ký và nhắc khi chậm nhịp." : "App không tính số đăng ký, không nhắc mời khách. Số khách tham dự vẫn ghi sau sự kiện.";
+  if (!boss) return c ? "" : '<div class="c96"><p><b>Sự kiện này không cần tuyển sinh.</b> ' + t + "</p></div>";
+  return '<div class="c96"><div class="sg8" role="radiogroup" aria-label="Sự kiện này có cần tuyển sinh không">' + [["Có", "Có tuyển sinh"], ["Không", "Không cần tuyển sinh"]].map(function(q){ var on = (q[0] === "Có") === c; return '<button type="button" role="radio" data-ts96="' + q[0] + '" data-ev="' + esc(e.id) + '" aria-checked="' + on + '">' + (on ? ic("check") : "") + q[1] + "</button>"; }).join("") + "</div><p>" + t + "</p></div>";
+}
+function doiTs96(id, v){
+  var e = evById(id); if (!e || !canEv(e)) return; var cu = e.regOn || ""; if ((v === "Có") === canTs(e) && cu) return; e.regOn = v; if (v === "Không") (S.D.pnotice || []).forEach(function(n){ if (n.eventId === id && n.status === "Chờ gửi" && n.ruleId !== "final") n.status = "Bỏ qua"; }); render(); toast(v === "Không" ? "Sự kiện này không cần tuyển sinh" : "Đã bật tuyển sinh cho sự kiện này");
+  v3Save("reg.save", { id: id, regOn: v }).then(function(d){ var y = evById(id); if (y) Object.assign(y, d.event); if (d.reg) (S.D.reg = S.D.reg || {})[id] = d.reg; delete G70.d[id]; veNen95(); }).catch(function(x){ var y = evById(id); if (y) y.regOn = cu; render(); toast("Chưa lưu được: " + x.message, true); });
+}
+var _ts8095 = ts80; ts80 = function(e, o){ return !tatTs(e) ? _ts8095(e, o) : '<div class="ts8"><p class="gc8"><b>Sự kiện này không cần tuyển sinh.</b> App không tính số đăng ký, không nhắc mời khách. Số khách tham dự vẫn ghi sau sự kiện.</p>' + (canEv(e) ? '<p class="nut70"><button type="button" class="btn sm" data-ts96="Có" data-ev="' + esc(e.id) + '">Bật tuyển sinh</button></p>' : "") + "</div>"; };
+var _khach95 = khach70; khach70 = function(r){ return !tatTs(r.e) ? _khach95(r) : dau70("Tuyển sinh", esc(evDates(r.e))) + '<div class="pn-b">' + ts80(r.e) + "</div>"; };
+var _hmDau95 = hmDau; hmDau = function(r){ var h = _hmDau95(r); return !tatTs(r.e) || (r.P.past && r.P.act) ? h : h.replace(/<button type="button" class="kh k8"[\s\S]*?<\/button>/, '<button type="button" class="kh k8 k96" data-ts80 title="Mở phần tuyển sinh"><span>Không cần tuyển sinh' + ic("right") + "</span></button>"); };
+var _khach9295 = khach92; khach92 = function(e){ var P = pulse6(e); return !tatTs(e) || (P.past && P.act) ? _khach9295(e) : '<button type="button" class="nb9 kh9 k96" data-ts80 aria-label="Sự kiện không cần tuyển sinh, mở phần tuyển sinh">Không tuyển sinh</button>'; };
+/* form tạo, sửa sự kiện */
+var _mEvent95 = mEvent; mEvent = function(m){
+  var h = _mEvent95(m), v = m.v || {}, c = canTs(v), k = '<div class="grid3"><div><label class="fl" for="f-target">'; if (h.indexOf(k) < 0) return h;
+  return h.replace(k, '<div class="f96t"><label class="fl" id="f96t">Tuyển sinh</label><div class="sg8" role="radiogroup" aria-labelledby="f96t">' + [["Có", "Có tuyển sinh"], ["Không", "Không cần tuyển sinh"]].map(function(q){ return '<button type="button" role="radio" data-f96="' + q[0] + '" aria-checked="' + ((q[0] === "Có") === c) + '">' + q[1] + "</button>"; }).join("") + '</div><small>Triển lãm, sự kiện nội bộ, sự kiện do bên khác mời khách: chọn Không cần.</small></div>' + k);
+};
+function veF96(){ var v = S.modal && S.modal.v, t = document.getElementById("f-type"); if (!v || !t) return; var c = canTs({ regOn: v.regOn, type: t.value, name: (document.getElementById("f-name") || {}).value || "" }); [].forEach.call(document.querySelectorAll("[data-f96]"), function(b){ b.setAttribute("aria-checked", String((b.dataset.f96 === "Có") === c)); }); }
+/* chọn việc theo mẫu: sự kiện không cần tuyển sinh thì không tick sẵn nhóm việc tuyển sinh */
+var _mPick95 = mPick; mPick = function(m){
+  var moi = !m.sel, h = _mPick95(m), e = evById(m.ev), n = 0; if (!e || canTs(e) || !m.sel || !FORM.d) return h;
+  (FORM.d.v3 ? p3Rows(m, e) : fRows(m, e)).forEach(function(g){ g.tasks.forEach(function(x){ if (x.has || stm6({ type: x.t.type, title: x.t.title, group: g.ph.group || g.pn || g.ph.name, phase: g.ph.no, role: x.t.role }) !== "reg") return; n++; if (moi) delete m.sel[x.t.key]; }); });
+  if (!n) return h; if (moi) h = _mPick95(m); return h.replace('<section class="pk-ph', '<p class="gc8 p96">Sự kiện không cần tuyển sinh nên ' + n + ' việc về tuyển sinh chưa được chọn sẵn. Cần việc nào thì tick thêm.</p><section class="pk-ph');
+};
+/* email các bên: chỉ còn thư báo lịch */
+var _mo8095 = mo80; mo80 = function(id, dich){ _mo8095(id, dich); var e = evById(id); if (e && tatTs(e) && S.modal && S.modal.k === "gui80"){ S.modal.rule = "final"; render(); } };
+var _dsNhan95 = dsNhan91; dsNhan91 = function(e){ var L = _dsNhan95(e); if (tatTs(e)) L.forEach(function(q){ q.n = null; q.q = 0; }); return L; };
+var _mGui95 = mGui80; mGui80 = function(m){ var e = evById(m.ev), L = LT80; if (!e || !tatTs(e)) return _mGui95(m); LT80 = L.filter(function(q){ return q[0] === "final"; }); try { return _mGui95(m).replace("Email thông báo tuyển sinh", "Email thông báo lịch sự kiện").replace(/: 0 khách\. Mỗi bên nhận[^<]*/, ". Mỗi bên nhận một thư riêng báo ngày, giờ, địa điểm."); } finally { LT80 = L; } };
+var _pPartners95 = pPartners; pPartners = function(e){
+  var h = _pPartners95(e); if (!tatTs(e)) return h; return h.replace("Nhận email cập nhật tuyển sinh từ ", "Nhận thư báo lịch sự kiện từ ").replace(" · mỗi đối tác có trang theo dõi riêng (chỉ số đếm)", "").replace("để gửi cập nhật tuyển sinh.", "để gửi thư báo lịch.").replace("Đến mốc, app tạo thông báo cho từng đối tác.", "Sự kiện không cần tuyển sinh nên app chỉ tạo thư báo lịch, bỏ qua các mốc cập nhật số khách.").replace("thời gian, địa điểm và số khách đã đăng ký", "thời gian và địa điểm").replace(/<div class="rule( off)?"><label class="sw"><input type="checkbox" data-ru="(prog|low|int)"/g, function(a){ return a.replace("<div ", "<div hidden "); });
+};
+var _val95 = val61; val61 = function(P, k){ return k === "reg" && P[k].st === "na" ? ["Không cần", "tuyển sinh"] : _val95(P, k); };
+
+/* ── ② đếm khách nào: mô tả + bộ lọc ── */
+var RG96 = {};
+function loc96(e){ var o = {}; try { o = typeof e.regLoc === "string" ? JSON.parse(e.regLoc || "{}") : e.regLoc || {}; } catch(x){} return { e: o.e || "", t: o.t || "", d: o.d || "" }; }
+function rg96(e){
+  var g = RG96[e.id], L = loc96(e), k = [e.regUrl || "", L.e, L.t, L.d, e.target || ""].join("|"); if (g && (g.k === k || g.sua)) return g;
+  return RG96[e.id] = { k: k, url: e.regUrl || "", e: L.e, t: L.t, d: L.d, tgt: e.target || "", ds: g && g.url === (e.regUrl || "") ? g.ds : null, chk: null, tai: 0, loi: "", sua: 0, luot: (g && g.luot || 0) + 1 };
+}
+function ng96(d){ var x = d0(d); return x ? dd(x) + "/" + mm(x) + "/" + x.getFullYear() : ""; }
+/* mô tả cách đếm, dùng cho cả số đang lưu và số xem thử */
+function ta96(c){
+  var l = c.loc || {}, D = [], bo = [], ht = c.conf != null && c.reg >= c.conf, tr = l.dong - c.reg - (c.cancel || 0); if (c.issue) return '<p class="loi">' + esc(c.issue) + "</p>";
+  if (l.chua) return '<p class="loi">File này ghi khách của nhiều sự kiện nhưng chưa có dòng nào mang tên sự kiện đang xem ở cột EVENT NAME, nên số đang là 0. Chọn đúng tên ở ô bên dưới, hoặc điền cột EVENT NAME trong file.</p>';
+  if (l.kieu) D.push(["Khách của", l.kieu === "ten" ? "EVENT NAME “" + l.ten + "”" : l.kieu === "tab" ? "Cả tab, không lọc theo EVENT NAME" : "Cả tab, tab này không có cột EVENT NAME"]);
+  D.push(["Lấy từ", ["tab " + (c.sheet || ""), "file " + (c.file || "")].join(", ")]);
+  if (l.d0 || l.tu || l.den) D.push(["Ngày đăng ký", (l.d0 ? (l.d0 === l.d1 ? ng96(l.d0) : ng96(l.d0) + " đến " + ng96(l.d1)) : "không có dòng nào") + (l.tu || l.den ? " (chỉ lấy" + (l.tu ? " từ " + ng96(l.tu) : "") + (l.den ? " đến hết " + ng96(l.den) : "") + ")" : "")]);
+  if (c.cancel) bo.push(c.cancel + " khách đã hủy"); if (tr > 0) bo.push(tr + " dòng trùng số điện thoại"); if (l.ngoai) bo.push(l.ngoai + " dòng ngoài khoảng ngày"); if (l.kn) bo.push(l.kn + " dòng không ghi ngày đăng ký"); if (l.trong) bo.push(l.trong + " dòng để trống EVENT NAME"); if (l.khac) bo.push(l.khac + " dòng của sự kiện khác"); if (bo.length) D.push(["Không tính", bo.join(", ")]);
+  return '<p class="so"><b class="num">' + c.reg + "</b> khách đăng ký" + (ht && c.reg ? "<span>" + c.conf + " đã hoàn tất, " + (c.reg - c.conf) + " chưa hoàn tất</span>" : "") + "</p><dl>" + D.map(function(x){ return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" + (/^(gan|chua)$/.test(l.cach || "") ? '<p class="nho">Tên trong file chỉ gần giống tên sự kiện trên app. Nếu chưa đúng, chọn lại ở ô EVENT NAME.</p>' : "");
+}
+function mt96(e, g){
+  var x = regOf(e) || {}, f = x.f; if (g.loi) return '<p class="loi">' + esc(g.loi) + "</p>"; if (g.sua) return '<p class="xt">Xem thử, chưa lưu</p>' + (g.chk && !g.tai ? ta96(g.chk) : '<p class="cho94 muted">Đang đọc file đăng ký…</p>');
+  if (f && f.loc) return ta96(f); if (x.issue) return '<p class="loi">' + esc(x.issue) + "</p>"; if (f) return '<p class="so"><b class="num">' + f.reg + '</b> khách đăng ký</p><dl><div><dt>Lấy từ</dt><dd>' + esc(["tab " + (f.sheet || ""), "file " + (f.file || "")].join(", ")) + "</dd></div></dl>";
+  return "<p>Chưa thấy khách nào mang tên sự kiện này trong file Data đăng ký sự kiện, cũng chưa có file riêng." + (canEv(e) ? " Chọn tên ở ô EVENT NAME, hoặc dán link file đăng ký." : "") + "</p>";
+}
+function op96(e, g){
+  var L = (g.ds || []).slice(), co = L.some(function(q){ return nrm(q.ten) === nrm(g.e); }); if (g.e && g.e !== "*" && !co) L.unshift({ ten: g.e, n: 0 });
+  return '<option value=""' + (g.e ? "" : " selected") + ">Tự tìm theo tên sự kiện</option>" + L.map(function(q){ return '<option value="' + esc(q.ten) + '"' + (g.e && nrm(q.ten) === nrm(g.e) ? " selected" : "") + ">" + esc(q.ten + (q.n ? " (" + q.n + " dòng" + (q.d0 ? ", " + ng96(q.d0).slice(0, 5) + (q.d1 !== q.d0 ? " đến " + ng96(q.d1) : "") : "") + ")" : "")) + "</option>"; }).join("") + (g.url ? '<option value="*"' + (g.e === "*" ? " selected" : "") + ">Lấy cả tab, không lọc theo EVENT NAME</option>" : "");
+}
+function nut96(g){ return '<button type="button" class="btn pri" data-rg96="luu"' + (g.sua && !g.luu ? "" : " disabled") + ">" + (g.luu ? "Đang lưu…" : "Lưu") + "</button>" + (g.sua && !g.luu ? '<button type="button" class="btn" data-rg96="bo">Bỏ thay đổi</button>' : ""); }
+function nguon96(e){
+  var x = regOf(e) || {}, g = rg96(e), boss = canEv(e), u = x.url || e.regUrl || ""; if (boss && !g.ds && !g.tai && !g.hoi){ g.hoi = 1; setTimeout(function(){ xem96(e.id, 1); }, 0); }
+  return secH("Nguồn số đăng ký", x.at ? "Đọc lần cuối " + ago(x.at) + ", app đọc lại mỗi 20 phút" : "", boss && /^https:/.test(u) ? '<a class="btn sm" href="' + esc(u) + '" target="_blank" rel="noopener">Mở file</a>' : "") + '<div class="regsrc rg96" data-rg="' + esc(e.id) + '"><div class="ta96" id="rg-ta" role="status">' + mt96(e, g) + "</div>" +
+    (x.c && x.via === "file" ? '<p class="small muted">CUSTOMER LIST (file MKT Offline): ' + x.c.reg + " khách, " + x.c.conf + " xác nhận tham dự. Danh sách này thường chỉ đủ sau sự kiện.</p>" : "") +
+    (!boss ? "" : '<div class="f96"><div class="r"><label class="fl" for="rg-url">Link file đăng ký</label><input class="in" id="rg-url" inputmode="url" placeholder="Để trống thì app tìm trong file Data đăng ký sự kiện" value="' + esc(g.url) + '"></div>' +
+      '<div class="r"><label class="fl" for="rg-ten">EVENT NAME trong file</label><select class="in" id="rg-ten">' + op96(e, g) + '</select></div><div><label class="fl" for="rg-tu">Đăng ký từ ngày</label><input class="in" type="date" id="rg-tu" value="' + esc(g.t) + '"></div><div><label class="fl" for="rg-den">Đến ngày</label><input class="in" type="date" id="rg-den" value="' + esc(g.d) + '"></div><div><label class="fl" for="rg-tgt">Khách mục tiêu</label><input class="in num" type="number" min="0" inputmode="numeric" id="rg-tgt" value="' + esc(g.tgt) + '"></div>' +
+      '<p class="nut70" id="rg-nut">' + nut96(g) + "</p></div>" +
+      '<details class="hd96"><summary>Cách lấy link và cách app đếm khách</summary><ul><li>Mở Form, chọn Câu trả lời, Liên kết với Trang tính, rồi chép link file Google Sheet đó. Đang mở đúng tab nào thì chép link của tab đó.</li><li>Chia sẻ quyền xem file cho tài khoản mmh.product.</li><li>File dùng cho nhiều sự kiện: cột EVENT NAME phải ghi đúng tên sự kiện như ở file MKT Offline. App chỉ đếm và chỉ hiện tên những khách mang tên đó.</li><li>Dòng cũ chưa điền EVENT NAME: chọn “Lấy cả tab” và nhập ngày bắt đầu nhận đăng ký.</li></ul></details>') + "</div>";
+}
+function ve96(id){
+  var w = document.querySelector('.rg96[data-rg="' + id + '"]'), e = evById(id); if (!w || !e) return; var g = rg96(e), a = document.getElementById("rg-ta"), s = document.getElementById("rg-ten"), n = document.getElementById("rg-nut"), h = mt96(e, g), o; if (a && a.innerHTML !== h) a.innerHTML = h;
+  if (s && s !== document.activeElement){ o = op96(e, g); if (s._o !== o){ s._o = o; s.innerHTML = o; } } if (n){ o = nut96(g); if (n._o !== o){ n._o = o; n.innerHTML = o; } }
+}
+function xem96(id, nen){
+  var e = evById(id); if (!e) return; var g = rg96(e), k = ++g.luot, url = g.url; g.tai = 1; if (!nen) g.loi = ""; ve96(id);
+  api("ehRegXem", { eventId: id, url: url, loc: JSON.stringify({ e: g.e, t: g.t, d: g.d }) }).then(function(d){ if (!d || !d.ok) throw new Error(d && d.error || "Không đọc được file đăng ký."); if (g.luot !== k) return; g.tai = 0; g.chk = d.check; g.loi = ""; if (!d.check.issue || (d.check.ds || []).length) g.ds = d.check.ds || []; else if (!nen) g.ds = []; ve96(id); })
+    .catch(function(x){ if (g.luot !== k) return; g.tai = 0; if (!nen || g.sua) g.loi = x.message; ve96(id); });
+}
+function sua96(el, ngay){
+  var w = el.closest(".rg96"); if (!w) return; var id = w.dataset.rg, e = evById(id), g = rg96(e), k = { "rg-url": "url", "rg-ten": "e", "rg-tu": "t", "rg-den": "d", "rg-tgt": "tgt" }[el.id]; if (!k) return; var v = el.value.trim(); if (String(g[k]) === v) return;
+  g[k] = v; if (k === "url"){ g.ds = null; if (g.e === "*" && !v) g.e = ""; } g.sua = [g.url, g.e, g.t, g.d, g.tgt].join("|") !== g.k ? 1 : 0; g.loi = ""; clearTimeout(g.hen); if (!g.sua){ g.luot++; g.tai = 0; }
+  else if (k === "tgt"){ if (!g.chk) xem96(id); } else if (g.t && g.d && g.t > g.d){ g.luot++; g.tai = 0; g.loi = "Ngày bắt đầu đang sau ngày kết thúc."; } else { g.tai = 1; g.hen = setTimeout(function(){ xem96(id); }, ngay ? 0 : 700); }
+  ve96(id);
+}
+document.addEventListener("input", function(ev){ if (/^rg-(url|tgt|tu|den)$/.test(ev.target.id || "")) sua96(ev.target, 0); });
+document.addEventListener("change", function(ev){ if (ev.target.id === "rg-ten") sua96(ev.target, 1); else if (ev.target.id === "f-type") veF96(); });
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest && ev.target.closest("[data-ts96],[data-f96],[data-rg96]"); if (!b || b.disabled) return; ev.preventDefault(); ev.stopPropagation(); var d = b.dataset;
+  if (d.ts96) return doiTs96(d.ev, d.ts96); if (d.f96){ if (S.modal && S.modal.v){ S.modal.v.regOn = d.f96; veF96(); } return; }
+  var id = b.closest(".rg96").dataset.rg, e = evById(id), g = rg96(e); if (d.rg96 === "bo"){ g.sua = 0; g.k = ""; g.luot++; render(); return; }
+  g.luu = 1; ve96(id); v3Save("reg.save", { id: id, regUrl: g.url, target: g.tgt, regLoc: { e: g.e, t: g.t, d: g.d } }).then(function(r){
+    var y = evById(id) || e; Object.assign(y, r.event); if (r.reg) (S.D.reg = S.D.reg || {})[id] = r.reg; delete G70.d[id]; g.luu = 0; g.sua = 0; if (r.check && r.check.ds && r.check.ds.length) g.ds = r.check.ds; g.k = [y.regUrl || "", loc96(y).e, loc96(y).t, loc96(y).d, y.target || ""].join("|"); render(); toast(r.check && r.check.issue ? r.check.issue : "Đã lưu, đang có " + regStats(y).reg + " khách đăng ký", !!(r.check && r.check.issue));
+  }).catch(function(x){ g.luu = 0; g.loi = "Chưa lưu được: " + x.message; ve96(id); });
+}, true);
+var _pReg95 = pReg; pReg = function(e){
+  var c = cong96(e); if (tatTs(e)) return '<div class="pbody3">' + c + "</div>"; var h = _pReg95(e), i = h.indexOf('<div class="v3h"><div><h2>Nguồn số đăng ký</h2>'); if (i >= 0) h = h.slice(0, i) + nguon96(e) + "</div>";
+  return h.replace('<p class="small muted">Số liệu đọc từ file Data đăng ký sự kiện (tổng), khớp theo tên sự kiện.</p>', "").replace("Dán link file Google Sheet câu trả lời của Form đăng ký ở phần dưới.", "Xem mục Nguồn số đăng ký ở phần dưới.").replace('<div class="pbody3">', '<div class="pbody3">' + c);
+};
+/* dòng nguồn ở bảng tuyển sinh, danh sách khách: nói rõ đang lấy khách mang EVENT NAME nào */
+var _nguon95 = nguon91; nguon91 = function(e, st){
+  var x = regOf(e) || {}, l = x.f && x.f.loc, sua = canEv(e) ? ' <a href="#ev-' + esc(e.id) + '/reg">Chọn tên trong file</a>' : ""; if (e.sample) return _nguon95(e, st);
+  if (l && l.chua) return '<p class="ng91 chua">' + ic("alert") + "<span>File đăng ký chưa có dòng nào mang EVENT NAME của sự kiện này nên số đang là 0." + sua + "</span></p>";
+  if (!x.via && !quaEv(e)) return '<p class="ng91 chua">' + ic("alert") + "<span>Chưa thấy khách nào mang tên sự kiện này trong file Data đăng ký sự kiện, cũng chưa có file riêng, nên số đang là 0. App tự tìm lại sau mỗi 20 phút." + sua + "</span></p>";
+  return _nguon95(e, st) + (l && l.ten ? '<p class="ng91 t96">EVENT NAME: ' + esc(l.ten) + (l.tu || l.den ? ". Chỉ lấy đăng ký" + (l.tu ? " từ " + ng96(l.tu) : "") + (l.den ? " đến hết " + ng96(l.den) : "") : "") + "</p>" : l && (l.tu || l.den) ? '<p class="ng91 t96">Chỉ lấy đăng ký' + (l.tu ? " từ " + ng96(l.tu) : "") + (l.den ? " đến hết " + ng96(l.den) : "") + "</p>" : "");
+};
+/* /v9.6 */
 window.EH_X = function(n){ return eval(n); };   /* ui2.js đọc hàm / biến nội bộ (chỉ đọc) */
 boot(false);
 })();

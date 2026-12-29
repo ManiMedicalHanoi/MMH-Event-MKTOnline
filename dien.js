@@ -12,6 +12,7 @@ import { khanBan, tuiDay, gop as gopT } from "./do-that.js";
 import { oLogo, VANG, coThat } from "./that.js";
 import { napNguoi, damNguoi, X as XG } from "./nguoi.js";
 import { bd0, DONGPHUC, mauNPP } from "./tinh.js";
+import { nuNg } from "./bo-tri.js";
 export { DONGPHUC, mauNPP };
 import { boKit, boMay, boThay, vatM, buocO, veHinh, BUOC } from "./thuc-hanh.js";
 import { nen, buoc, than as thanND, tay as tayND, mat as matND, NGOI, NOIK } from "./cu-dong.js";
@@ -103,8 +104,8 @@ export function lich({ C, S, ban, vat, kb, toiDa = 64, seed = 7 }) {
 
   /* ── nhân sự ── */
   const NG = C.do.filter(o => o.t === "ng"), MM = [], tb = V("tb").concat(V("booth")), ci = V("ci"), bd = mot("bd"), led = mot("led"), kt = mot("kt"), san = mot("san"), gh = C.do.find(o => o.t === "gh"), tea = V("tea"), qua = mot("qua"), VT = {};
-  const them = (ten, v, o = {}) => { const a = nguoi({ vai: "mmh", ten, vt: v, v: 2, ...o }); MM.push(a); (VT[v] = VT[v] || []).push(a); return a; };
-  NG.forEach(o => { them(o.n || "", o.v || "Hỗ trợ", { tram: { x: o.x, z: o.z, r: (o.r || 0) * PI / 2 }, vai: o.x2 ? "npp" : "mmh" }); });
+  const them = (ten, v, o = {}) => { const a = nguoi({ vai: "mmh", nu: true, ten, vt: v, v: 2, ...o }); MM.push(a); (VT[v] = VT[v] || []).push(a); return a; };
+  NG.forEach(o => { them(o.n || "", o.v || "Hỗ trợ", { tram: { x: o.x, z: o.z, r: (o.r || 0) * PI / 2 }, vai: o.x2 ? "npp" : "mmh", nu: nuNg(o) !== 0 }); });
   const sau = (o, x = 0, z = -.74) => { const p = loc(o.p, x, z); return p; }, truoc = (o, x = 0, z = .8) => { const p = loc(o.p, x, z); return { ...p, r: p.r + PI }; }, daiB = v => (v.p.w || 1.83);
   const coV = v => (VT[v] || []).length;
   if (ci[0] && !coV("Check-in")) them("", "Check-in", { tram: sau(ci[0], -.4) }); ci.slice(1).forEach((c, i) => { if ((VT["Check-in"] || []).length < i + 2 && i < 2) them("", "Check-in", { tram: sau(c, 0) }); });
@@ -425,7 +426,7 @@ export function chonVe(A, kb, nhe) {
   (kb.npp2 || []).forEach(q => { dp[bd0(q.ten)] = [q.ao, q.quan]; }); const mauNPP = ["#5b9bc8", "#7a6bb0", "#c27a2c", "#4f8f8a"], dongPhuc = t => { const k = bd0(t); if (dp[k]) return dp[k]; const q = DONGPHUC.find(x => x[0].test(k)); return dp[k] = q ? [q[1], q[2]] : [lan("npp", mauNPP), "#1b1f25"]; };
   return A.map(a => {
     let l, ao = null, quan = null, kinh = R() < .3 ? 1 : 0, ten = 0; const nu = a.nu;
-    if (a.vai === "mmh") { ten = 1; const f = /Check-in|Đón khách|MC|Quà tặng/.test(a.vt) ? 1 : /Kỹ thuật|Chụp ảnh/.test(a.vt) ? 0 : nu; l = f ? lan("mf", MF) : lan("mn", MN); }
+    if (a.vai === "mmh") { ten = 1; l = nu ? lan("mf", MF) : lan("mn", MN); }
     else if (a.vai === "npp") { [ao, quan] = dongPhuc(a.vt); l = lan("np" + ao, ["m6", "f5", "m5"]); }
     else if (a.vai === "ks") { l = lan("ks", ["f5", "m5"]); ao = "#f5f6f7"; quan = "#15171a"; kinh = 0; }
     else if (a.vai === "media") { l = "m9"; ao = "#23272c"; quan = "#23272c"; kinh = 0; }
