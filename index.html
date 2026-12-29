@@ -2268,7 +2268,7 @@ var EH_CFG = {
   api: "https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec",   /* backend marketing ▸ MKT_EventHub.gs + MKT_EventHubPlus.gs */
   hub: "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec",   /* Training Hub — đăng nhập email + mã */
   img: "https://manimedicalhanoi.github.io/Training-Hub/media/brand/",
-  ver: "9.7"
+  ver: "9.8"
 };
 </script>
 <script src="san-pham.js?v=80"></script>
@@ -7344,6 +7344,7 @@ var _nguon95 = nguon91; nguon91 = function(e, st){
 /* /v9.6 */
 /* ═════ v9.7 (29/12/2026) — LINK ĐĂNG KÝ SỰ KIỆN DÙNG CHUNG (nhóm Marketing đề xuất) ═════
    Một trang đăng ký cho mọi sự kiện (dang-ky/), hai mẫu: có cấp CME, không cấp CME; câu hỏi chia phần cố định, không logo. Khách gửi ⇒ 1 dòng trong file Data đăng ký kèm đúng EVENT NAME.
+   v9.8: trang đăng ký trình bày cùng khuôn với khảo sát MMH (đồng ý sử dụng thông tin ở trang đầu, đi từng bước).
    Ở app: trang sự kiện ▸ Tuyển sinh & khách ▸ Link đăng ký. Cấu hình ở EVENTS.dk (JSON), lưu bằng ehSave op dk.save, máy chủ MKT_EventHubGhiDanh.gs. */
 var DK97 = { ban: "1", tai: {}, KS: [["", "Không hỏi"], ["composite", "Composite"], ["tram", "Trâm máy"], ["khoan", "Mũi khoan cắt răng"], ["tay", "Tẩy trắng răng"]], TEP: [["bang", "Bằng tốt nghiệp"], ["cccd", "Ảnh căn cước công dân"], ["cchn", "Chứng chỉ hành nghề"]], ANH: [["0", "Không hỏi"], ["1", "Không bắt buộc"], ["2", "Cần có để xác nhận"]], TT: { mo: ["Đang nhận đăng ký", "ok"], dong: ["Đã đóng", ""], day: ["Đã đủ số lượng", "vang"], het: ["Đã qua hạn nhận đăng ký", ""] } };
 function dk97(e){ var o = e && e.dk; if (typeof o === "string"){ try { o = JSON.parse(o || "null"); } catch(x){ o = null; } } return o && typeof o === "object" ? o : null; }
@@ -7358,7 +7359,7 @@ function chep97(s, ten){ (navigator.clipboard ? navigator.clipboard.writeText(s)
 
 /* ── khối Link đăng ký ── */
 function khoi97(e){
-  var o = dk97(e), boss = canEv(e); if (!o) return !boss ? "" : '<section class="k97 trong"><div><h2>Link đăng ký</h2><p>Khách điền trên một trang chung, câu hỏi chia phần theo thứ tự cố định, có mẫu cấp CME và không cấp CME. Khách gửi xong là có ngay trong file Data đăng ký, ghi sẵn EVENT NAME của sự kiện này.</p></div><button type="button" class="btn pri" data-dk97="sua" data-ev="' + esc(e.id) + '">Tạo link đăng ký</button></section>';
+  var o = dk97(e), boss = canEv(e); if (!o) return !boss ? "" : '<section class="k97 trong"><div><h2>Link đăng ký</h2><p>Khách mở link hoặc quét mã QR, đồng ý cho sử dụng thông tin rồi điền từng bước như khảo sát của MMH. Có mẫu cấp CME và không cấp CME. Khách gửi xong là có ngay trong file Data đăng ký, ghi sẵn EVENT NAME của sự kiện này.</p></div><button type="button" class="btn pri" data-dk97="sua" data-ev="' + esc(e.id) + '">Tạo link đăng ký</button></section>';
   var t = tt97(e, o), T = DK97.TT[t], u = link97(e), P = (S.D.partners || []).filter(function(p){ return p.eventId === e.id && p.active !== "Không"; }), D = [o.cme ? "Có cấp CME" + (o.tiet ? ", " + o.tiet : "") : "Không cấp CME"]; (o.goi || []).forEach(function(g){ D.push(g.t + (g.p ? ": " + tien97(g.p) : "")); }); if (+o.pc) D.push("Phí cấp CME: " + tien97(o.pc)); if (o.ks) D.push("Hỏi về " + DK97.KS.filter(function(k){ return k[0] === o.ks; })[0][1].toLowerCase()); if (+o.max) D.push("Tối đa " + o.max + " khách"); if (o.han) D.push("Nhận đến hết " + ng96(o.han));
   return '<section class="k97" data-dkev="' + esc(e.id) + '"><div class="d97"><h2>Link đăng ký</h2><span class="tt97 ' + T[1] + '">' + T[0] + '</span></div><div class="l97"><input class="in" readonly value="' + esc(u) + '" aria-label="Link đăng ký của sự kiện"><button type="button" class="btn pri" data-dk97="chep" data-u="' + esc(u) + '">Sao chép link</button><button type="button" class="btn" data-dk97="mo">Mở trang</button><button type="button" class="btn" data-dk97="qr">Mã QR</button></div><p class="m97">' + D.map(esc).join('<i aria-hidden="true">·</i>') + "</p>" +
     (P.length ? '<details class="hd96"><summary>Link riêng cho ' + P.length + " đối tác, ghi sẵn người mời</summary><p>Khách mở link của bên nào thì cột nguồn ghi tên bên đó, không phải chọn.</p><ul class=\"p97\">" + P.map(function(p){ return "<li><span>" + esc(p.name) + '</span><button type="button" class="btn sm" data-dk97="chep" data-ten="link của ' + esc(p.name) + '" data-u="' + esc(link97(e, p.id)) + '">Sao chép link</button></li>'; }).join("") + "</ul></details>" : "") +
