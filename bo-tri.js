@@ -188,6 +188,10 @@ export function choDung(c, v, co = []) {
 }
 /* q: { n tên hiện, viec chữ phân công trong file kế hoạch, v tên vị trí ghi sẵn, o vị trí đứng nếu khác v, x2 } */
 const xepNguoi = (c, ng) => ng.slice(0, 14).forEach(q => { const v = q.v || viTri(q.viec) || "Hỗ trợ"; c.do.push({ t: "ng", ...choDung(c, q.o || v), n: q.n, v, ...(q.x2 ? { x2: 1 } : {}) }); });
+/* v9.6 (người dùng): hình người MMH theo giới tính. Hai người là nam, còn lại là nữ; từng người đổi được ở bảng bên phải khi chọn người đó trên bản vẽ (o.gt = "m" | "f").
+   ⇒ 1 nữ, 0 nam, null = người của đơn vị khác (không áp dụng) */
+const NAM_MMH = /(^| )giang$|^viet$|(^| )minh viet$/;
+export const nuNg = o => o.x2 ? null : o.gt ? (o.gt === "m" ? 0 : 1) : NAM_MMH.test(nz(o.n).replace(/^(anh|mr\.?|ong) /, "").trim()) ? 0 : 1;
 /* mẫu: { sd: [mã…], po: […], bd: […], led: […] } theo thứ tự ưu tiên của sự kiện; tấm đã chọn mẫu (kể cả chọn "chưa có mẫu" = "") thì giữ nguyên */
 function ganMau(c, M) { Object.keys(M).forEach(t => { const L = c.do.filter(o => o.t === t && !(t === "bd" && o.gh)), da = L.filter(o => o.m).map(o => o.m), con = M[t].filter(m => !da.includes(m)); let i = 0; L.forEach(o => { if (o.m == null && (t === "sd" ? con[i] : M[t][0])) o.m = t === "sd" ? con[i++] : M[t][0]; }); }); }
 
