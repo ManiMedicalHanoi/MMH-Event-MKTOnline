@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.8). Bài hướng dẫn cho người dùng: `huong-dan.html`.
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.9). Bài hướng dẫn cho người dùng: `huong-dan.html`.
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,7 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.9 (29/12/2026) — TRANG CẢM ƠN MỜI THEO DÕI TRANG FACEBOOK** (người dùng yêu cầu, như khảo sát MMH; cần Event Hub v3.2.2): nha khoa = MANI Dental, nhãn khoa = MANI Ophthalmic (`cau-hoi.js ▸ fb`, giống `NS.FB` của khảo sát). Khách mở Facebook rồi quay lại, hoặc bấm "đã theo dõi từ trước" ⇒ `ehDk op=fb` ghi cột "Theo dõi trang Facebook" đúng dòng. Tắt theo từng sự kiện ở hộp Link đăng ký (`dk.fb`, chưa có = bật). Lời mời không hứa quà. Bản xem thử đi tới cả trang cảm ơn, không gửi gì.
 - **v9.8 (29/12/2026) — TRANG ĐĂNG KÝ CÙNG KHUÔN VỚI KHẢO SÁT MMH, CÓ PHẦN CHO PHÉP SỬ DỤNG THÔNG TIN** (người dùng yêu cầu; `dang-ky/index.html`, cần Event Hub v3.2.1):
   - Bố cục theo kho MMH-Survey ▸ `s/`: trang đầu = thông tin sự kiện, phần Quyền riêng tư (gấp gọn), ô **đồng ý cho MMH sử dụng thông tin cá nhân** (bắt buộc), ô **đồng ý nhận thông tin từ MMH** (tuỳ chọn, cột riêng trong file Data đăng ký) ⇒ Bắt đầu ⇒ từng phần một bước, chân trang Quay lại / Tiếp tục, "Bước n / m", câu hỏi đánh số ⇒ trang cảm ơn. Vẫn KHÔNG đặt logo.
   - Mọi phần nằm sẵn trong 1 biểu mẫu (`section.buoc`, ẩn bằng lớp `an`; `hidden` chỉ dùng cho ô ẩn theo câu trả lời). `cac()` = các bước khách đi qua: lựa chọn không thu phí thì bỏ bước Học phí. Bước nào thiếu báo ngay ở bước đó, lúc gửi soát lại từ đầu.
