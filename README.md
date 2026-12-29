@@ -1,6 +1,6 @@
 # Sự kiện MKT · MMH
 
-App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.6). Bài hướng dẫn cho người dùng: `huong-dan.html`.
+App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing FY68 (GitHub Pages: `index.html`, v9.7). Bài hướng dẫn cho người dùng: `huong-dan.html`.
 
 - **Bảng điều khiển** (quản lý / giám đốc): thẻ sự kiện có ảnh + sức khoẻ tiến độ (Đúng tiến độ / Cần chú ý / Chậm — so % xong với % lẽ ra phải xong),
   thực tế so với kế hoạch, cần xử lý, trạng thái việc, việc theo tuần, khối lượng theo người, tiến độ theo hạng mục, ấn phẩm mới nộp, hoạt động.
@@ -109,6 +109,12 @@ App theo dõi kế hoạch, giao việc và tiến độ sự kiện Marketing F
   - **Trang theo dõi cho đối tác** `doi-tac.html?k=<mã>` (không đăng nhập, mỗi đối tác 1 mã): tổng đăng ký / mục tiêu, nhịp cần đạt, số của chính đối tác / chỉ tiêu, biểu đồ theo ngày — chỉ số đếm.
   - Backend Event Hub v1.8 (`MKT_EventHubGate.gs`): tab PARTNERS · PNOTICE · REG; nhắc hằng ngày tạo thông báo theo luật + báo Owner có thông báo chờ gửi; cổng mới quá mốc ⇒ email 1 lần (Owner + quản lý);
     thứ Hai: bảng tuyển sinh & cổng trong email tổng hợp tuần của quản lý.
+- **v9.7 (29/12/2026) — LINK ĐĂNG KÝ SỰ KIỆN DÙNG CHUNG** (nhóm Marketing đề xuất: thay các form tuyển sinh rời; lớp `v9.7` ngay sau lớp 9.6, CSS `v97-css`; cần Event Hub v3.2, `MKT_EventHubGhiDanh.gs`):
+  - Trang công khai `dang-ky/` (không đăng nhập, **KHÔNG đặt logo** vì rủi ro pháp lý): không tham số = danh sách sự kiện đang nhận, chia Có CME / Không CME · `?s=<mã sự kiện>` = điền đăng ký · `&n=<mã đối tác>` = ghi sẵn người mời · `&ma=&tok=` = bổ sung tệp · `?xem=1` = xem thử (nhận nội dung từ app bằng postMessage, không gửi gì).
+    Phần cố định: Thông tin cá nhân · Đăng ký tham dự · Chứng nhận CME · Chuyên môn và thực hành · Học phí · Quyền riêng tư. Câu hỏi, lựa chọn, ngân hàng ở `dang-ky/cau-hoi.js`; thư viện QR `dang-ky/qr.js`. Service worker không giữ bản cũ của trang này.
+  - Trong app: Tuyển sinh & khách ▸ **Link đăng ký** (`khoi97`, hộp `dk97` = `mDk97`, mã QR `qr97`). Cấu hình ở `EVENTS.dk`, lưu bằng `dk.save`; `moi97` đoán sẵn chuyên khoa, bộ câu hỏi theo tên và sản phẩm. Đã mở link thì điều kiện form và file đăng ký ở mốc G1 tính là đạt (`dkMo97` = `ehxMoRoi_` ở máy chủ).
+  - KHÔNG ghi số tài khoản, tên khách vào kho. **Đo tràn ngang trên điện thoại giả lập: so với bề rộng màn hình thật, không so với `innerWidth`** (trình duyệt tự nới `innerWidth` nên phép so cũ luôn ra 0).
+  - Thử: `node tools/test-dk.cjs [khong,cme,mang,xem,app]` (trang thật, mã máy chủ thật, Sheet giả lập).
 - **v9.6 (29/12/2026) — SỐ ĐĂNG KÝ, TÊN KHÁCH CHẠY THEO EVENT NAME; TUYỂN SINH LÀ TUỲ CHỌN** (nhóm Marketing góp ý; lớp `v9.6` ngay sau lớp 9.5, CSS `v96-css`; cần Event Hub v3.1, `MKT_EventHubDangKy.gs`):
   ① `canTs(e)` = `ehrCan_` ở máy chủ (EVENTS.regOn: Có | Không | trống, triển lãm mặc định không cần); `tatTs(e)` = màn hình chỉ ghi "Không cần tuyển sinh". Màn mới có số đăng ký ⇒ đọc `regStats(e)` (đã trả 0 khi tắt), kiểm `tatTs(e)` trước khi ghi "khách đăng ký".
   Tên điều kiện ở `gates()` phải giống hệt `ehgGates_` + `ehGateEvid_` cả khi bật lẫn khi tắt (test-vong nhóm `dk` so hai bên).
